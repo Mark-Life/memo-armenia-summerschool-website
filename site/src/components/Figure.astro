@@ -1,6 +1,7 @@
 ---
 // Photo with caption and credit, used in MDX (the longread). A click opens it full screen (Lightbox.astro) from a
-// large copy; without JavaScript the link opens that copy.
+// large copy; without JavaScript the link opens that copy. An illustration (the team's ink drawings, transparent
+// PNGs) has no frame, no zoom and follows the theme's ink (global.css).
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Photo from './Photo.astro';
@@ -17,23 +18,29 @@ interface Props {
   eager?: boolean;
   /** In the longread: wider than the text, or beside it on the left or right. */
   layout?: 'wide' | 'left' | 'right';
+  /** An ink drawing on transparency rather than a photo. */
+  illustration?: boolean;
 }
 
-const { src, alt, caption, credit, eager = false, layout = 'wide' } = Astro.props;
+const { src, alt, caption, credit, eager = false, layout = 'wide', illustration = false } = Astro.props;
 const ui = uiFor(pageLocation(Astro.url).lang);
-const large = (await getImage({ src, width: Math.min(2400, src.width), format: 'webp' })).src;
+const large = illustration ? undefined : (await getImage({ src, width: Math.min(2400, src.width), format: 'webp' })).src;
 const widths = [480, 960, ...(layout === 'wide' ? [] : [1200]), 1440, 2000].filter((width) => width < src.width).concat(src.width > 2000 ? [] : [src.width]);
 ---
-<figure class="media-figure" data-layout={layout}>
-  <a class="zoomable" href={large} aria-describedby="lightbox-hint">
-    <Photo
-      src={src}
-      alt={alt ?? ui.pendingAlt}
-      widths={widths}
-      sizes={layout === 'wide' ? '(min-width: 1400px) 1100px, (min-width: 720px) 760px, calc(100vw - 2rem)' : '(min-width: 720px) 340px, calc(100vw - 2rem)'}
-      loading={eager ? 'eager' : 'lazy'}
-    />
-  </a>
+<figure class="media-figure" data-layout={layout} data-illustration={illustration || undefined}>
+  {illustration ? (
+    <Photo src={src} alt={alt ?? ui.pendingAlt} widths={widths} sizes="(min-width: 720px) 300px, 240px" loading={eager ? 'eager' : 'lazy'} />
+  ) : (
+    <a class="zoomable" href={large} aria-describedby="lightbox-hint">
+      <Photo
+        src={src}
+        alt={alt ?? ui.pendingAlt}
+        widths={widths}
+        sizes={layout === 'wide' ? '(min-width: 1400px) 1100px, (min-width: 720px) 760px, calc(100vw - 2rem)' : '(min-width: 720px) 340px, calc(100vw - 2rem)'}
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    </a>
+  )}
   {(caption || credit) && (
     <figcaption>
       {caption && <span>{caption}</span>}

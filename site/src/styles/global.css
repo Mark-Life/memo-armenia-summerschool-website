@@ -557,6 +557,12 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .media-figure { margin: 0; }
 .media-figure > a.zoomable { display: block; cursor: zoom-in; }
 .media-figure img { display: block; width: 100%; height: auto; border-radius: .4rem; filter: var(--dim-photos); }
+/* The team's ink drawings (Figure with illustration): black ink on transparency, so no frame and no dimming; at
+   night the ink turns light, close to the text's ink, so it reads on the dark paper. */
+.media-figure[data-illustration] img { width: auto; max-width: 100%; max-height: 20rem; margin-inline: auto; border-radius: 0; filter: none; }
+@media (prefers-color-scheme: dark) { .media-figure[data-illustration] img { filter: invert(.9) sepia(.15); } }
+/* On a phone a drawing stays small and centred instead of spanning the column like a photo. */
+@media (max-width: 719px) { .longread .longread-body .media-figure[data-illustration] { width: min(240px, 70%); margin-inline: auto; } }
 .media-figure figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .6rem; color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-caption); }
 .video-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .4rem; background: var(--photo-ink); }
 .video-frame iframe, .video-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
