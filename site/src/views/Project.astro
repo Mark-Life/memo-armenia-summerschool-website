@@ -119,16 +119,16 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
                 </div>
                 <div class="daynight-frames">
                   <a class="zoomable daynight-frame daynight-frame-day" href={main.large} aria-describedby="lightbox-hint">
-                    <Photo src={main.src} alt={main.alt} widths={[480, 960, 1200, 1440]} sizes="(min-width: 900px) min(640px, 50vw), calc(100vw - 2rem)" loading="eager" />
+                    <Photo src={main.src} alt={main.alt} widths={[480, 720, 960, 1080, 1200, 1440]} sizes="(min-width: 900px) min(640px, 50vw), calc(100vw - 2rem)" loading="eager" />
                   </a>
                   <a class="zoomable daynight-frame daynight-frame-night" href={main.night.large} aria-describedby="lightbox-hint">
-                    <Photo src={main.night.src} alt={main.night.alt} widths={[480, 960, 1200, 1440]} sizes="(min-width: 900px) min(640px, 50vw), calc(100vw - 2rem)" />
+                    <Photo src={main.night.src} alt={main.night.alt} widths={[480, 720, 960, 1080, 1200, 1440]} sizes="(min-width: 900px) min(640px, 50vw), calc(100vw - 2rem)" />
                   </a>
                 </div>
               </div>
             ) : (
               <a class="zoomable" href={main.large} aria-describedby="lightbox-hint">
-                <Photo src={main.src} alt={main.alt} widths={[480, 960, 1200, 1440]} sizes="(min-width: 900px) min(640px, 50vw), calc(100vw - 2rem)" loading="eager" />
+                <Photo src={main.src} alt={main.alt} widths={[480, 720, 960, 1080, 1200, 1440]} sizes="(min-width: 900px) min(640px, 50vw), calc(100vw - 2rem)" loading="eager" />
               </a>
             )}
             {(main.caption || main.credit) && (
@@ -222,7 +222,7 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
           {process.map((photo) => (
             <li>
               <a class="zoomable" href={photo.large} aria-describedby="lightbox-hint">
-                <Photo src={photo.src} alt={photo.alt} widths={[320, 640]} sizes="(min-width: 900px) 16vw, 45vw" />
+                <Photo src={photo.src} alt={photo.alt} widths={[320, 480, 640]} sizes="(min-width: 900px) 16vw, 45vw" />
               </a>
             </li>
           ))}
@@ -235,9 +235,10 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
         <h2 id="project-related">{ui.moreFromStudio}</h2>
         <p class="project-related-all"><a href={studioHref(data.studio!, lang)}>{ui.allFromStudio}</a></p>
         <ul class="catalogue project-related-list">
+          {/* Below 720px a tile is min(42%, 12rem) of the text column, which is the screen less a gutter of max(1rem, 4vw) on each side. */}
           {studioTiles.map(({ project: other, status: otherStatus, cutout }) => (
             <li data-project-id={other.data.id} data-studio={other.data.studio}>
-              <ProjectTile lang={lang} project={other} status={otherStatus} cutout={cutout} sizes="(min-width: 720px) 240px, 42vw" />
+              <ProjectTile lang={lang} project={other} status={otherStatus} cutout={cutout} sizes="(min-width: 720px) 240px, (min-width: 497px) 12rem, (min-width: 400px) 38.64vw, calc(42vw - .84rem)" />
             </li>
           ))}
         </ul>
