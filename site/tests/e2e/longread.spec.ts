@@ -4,7 +4,6 @@ const base = '/memo-armenia-summerschool-website/';
 const longread = `${base}pokr-ayrum/`;
 // The contents stand beside the text from 960px; the found objects take the margins from 1180px.
 const railed = (page: Page) => (page.viewportSize()?.width ?? 0) >= 960;
-const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1180;
 
 test('every page carries a share card, and the longread is an article', async ({ page }) => {
   const meta = (property: string) => page.locator(`meta[property="${property}"]`);
@@ -383,90 +382,125 @@ test('a quotation is a voice: a sheet of its own with the speaker’s name, apar
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 
-test('a side picture never leaves a gap in the text column: on a tablet it stands between the paragraphs, from 1180px beside them', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'pictures stand beside the text from 1180px');
-  // 900px: the picture stands in the text's flow, as on a phone. 1440px: it floats, a right one in the margin.
-  for (const width of [900, 1440]) {
+// The fixture has no side picture, so its photo is copied in before a block: on a side, at a given proportion, with
+// no caption. A copy changes no size the page's script watches, so it is told to lay the margin out again.
+type Copy = { before: string; side: 'left' | 'right'; ratio: string };
+const withPictures = (page: Page, copies: Copy[]) => page.evaluate(async (copies) => {
+  const body = document.querySelector('.longread-body')!;
+  const photo = body.querySelector('.media-figure')!;
+  for (const { before, side, ratio } of copies) {
+    const copy = photo.cloneNode(true) as HTMLElement;
+    copy.dataset.layout = side;
+    copy.dataset.test = '';
+    copy.querySelector('figcaption')?.remove();
+    copy.querySelector('img')!.style.aspectRatio = ratio;
+    [...body.children].find((child) => child.textContent!.trim().startsWith(before))!.before(copy);
+  }
+  await document.fonts.ready;
+  window.dispatchEvent(new Event('resize'));
+  const box = (element: Element) => {
+    const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
+    return { left, right, top, bottom, width, height };
+  };
+  type Box = ReturnType<typeof box>;
+  const hit = (a: Box, b: Box) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const pictures = [...body.querySelectorAll('[data-test]')];
+  const beside = (element: Element) => getComputedStyle(element).float !== 'none' || getComputedStyle(element).position === 'absolute';
+  const flow = [...body.children].filter((child) => !beside(child));
+  return {
+    pictures: pictures.map((picture) => ({ ...box(picture), beside: beside(picture), next: box(picture.nextElementSibling!).top })),
+    column: box(body.querySelector(':scope > p')!),
+    sheets: [...body.querySelectorAll(':scope > .voice')].map(box),
+    // A gap: more space between two blocks of the column than the larger of their margins.
+    gaps: flow.slice(1).flatMap((block, index) => {
+      const space = box(block).top - box(flow[index]).bottom;
+      const margins = Math.max(parseFloat(getComputedStyle(flow[index]).marginBottom), parseFloat(getComputedStyle(block).marginTop), 0);
+      return space > margins + 1 ? [`${Math.round(space)}px above «${block.textContent!.trim().slice(0, 30)}»`] : [];
+    }),
+    // What a picture lies over: another picture, a sheet, a story block, a wide photo, the margin note.
+    covered: pictures.flatMap((picture) => [...body.querySelectorAll(':scope > .voice, :scope > .story-projects, :scope > .media-figure, .margin-note')]
+      .filter((other) => other !== picture && hit(box(other), box(picture))).map((other) => other.className)),
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  };
+}, copies);
+
+test('on a tablet a side picture stands between the paragraphs: a photo spans the column, a drawing is small in its middle', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a tablet width');
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto(longread);
+  const { pictures, column, sheets, gaps, covered, overflow } = await withPictures(page, [
+    { before: 'Вымышленный абзац истории', side: 'right', ratio: '3 / 2' },
+    { before: 'Ещё один вымышленный абзац, который', side: 'left', ratio: '3 / 2' },
+  ]);
+  for (const picture of pictures) {
+    expect(picture.beside).toBe(false);
+    expect(picture.left).toBeCloseTo(column.left, 0);
+    expect(picture.width).toBeCloseTo(column.width, 0);
+    expect(picture.next).toBeGreaterThan(picture.bottom);
+  }
+  for (const sheet of sheets) expect(sheet.width).toBeCloseTo(column.width, 0);
+  expect(gaps).toEqual([]);
+  expect(covered).toEqual([]);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  const drawing = await page.locator('.longread-body [data-test]').first().evaluate((picture) => {
+    (picture as HTMLElement).dataset.illustration = '';
+    const { left, right, width } = picture.getBoundingClientRect();
+    return { middle: (left + right) / 2, width };
+  });
+  expect(drawing.width).toBe(300);
+  expect(drawing.middle).toBeCloseTo((column.left + column.right) / 2, 0);
+});
+
+test('from 1180px margin pictures move up to end above the next sheet, which stays whole, and leave no gap', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the margin shows from 1180px');
+  for (const { width, ratio, shrinks } of [{ width: 1440, ratio: '3 / 1', shrinks: false }, { width: 1440, ratio: '2 / 1', shrinks: true }, { width: 1200, ratio: '3 / 2', shrinks: false }]) {
+    const at = `${width}px, ${ratio}`;
     await page.setViewportSize({ width, height: 900 });
     await page.goto(longread);
-    // The fixture has no side picture, so its photo is copied in as a tall one, on the right above the short
-    // paragraph before the first voice and on the left above the one before the second voice and its story blocks.
-    const found = await page.evaluate(async () => {
-      const body = document.querySelector('.longread-body')!;
-      const photo = body.querySelector('.media-figure')!;
-      const voices = [...body.querySelectorAll(':scope > .voice')];
-      for (const [index, side] of ['right', 'left'].entries()) {
-        const copy = photo.cloneNode(true) as HTMLElement;
-        copy.dataset.layout = side;
-        copy.dataset.test = '';
-        copy.querySelector('img')!.style.aspectRatio = '3 / 5';
-        voices[index].previousElementSibling!.before(copy);
-      }
-      await document.fonts.ready;
-      const box = (element: Element | DOMRect) => {
-        const rect = element instanceof Element ? element.getBoundingClientRect() : element;
-        return { left: rect.left, right: rect.right, top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY };
-      };
-      type Box = ReturnType<typeof box>;
-      const hit = (a: Box, b: Box) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
-      const pictures = [...body.querySelectorAll('[data-test]')];
-      const flow = [...body.children].filter((child) => getComputedStyle(child).float === 'none');
-      // A gap: more space between two blocks of the column than the larger of their margins.
-      const gaps = flow.slice(1).flatMap((block, index) => {
-        const above = flow[index];
-        const space = box(block).top - box(above).bottom;
-        const margins = Math.max(parseFloat(getComputedStyle(above).marginBottom), parseFloat(getComputedStyle(block).marginTop), 0);
-        return space > margins + 1 ? [`${Math.round(space)}px above «${block.textContent!.trim().slice(0, 30)}»`] : [];
-      });
-      // Words keep clear of a picture, and so do the blocks that cannot run around one.
-      const covered: string[] = [];
-      for (const picture of pictures) {
-        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          if (picture.contains(node)) continue;
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          if ([...range.getClientRects()].some((line) => line.width > 0 && hit(box(line), box(picture)))) covered.push(node.textContent!.trim().slice(0, 30));
-        }
-        for (const block of body.querySelectorAll(':scope > .story-projects, :scope > .media-figure:not([data-test])')) {
-          if (hit(box(block), box(picture))) covered.push(block.className);
-        }
-      }
-      const column = box(body.querySelector(':scope > p')!);
-      const found = {
-        floating: pictures.map((picture) => getComputedStyle(picture).float),
-        gaps,
-        covered,
-        // From 1180px each voice starts while its picture still stands, so the test has something to prove.
-        beside: voices.map((voice, index) => box(voice).top < box(pictures[index]).bottom),
-        sheets: voices.map((voice) => Math.round(box(voice).right - box(voice).left)),
-        // How far each picture's edges are from the text column's.
-        edges: pictures.map((picture) => [Math.round(box(picture).left - column.left), Math.round(column.right - box(picture).right)]),
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      };
-      // A drawing keeps its own size, whatever the column's.
-      (pictures[0] as HTMLElement).dataset.illustration = '';
-      const drawing = box(pictures[0]);
-      return { ...found, drawing: [Math.round(drawing.left - column.left), Math.round(drawing.right - drawing.left), Math.round(column.right - drawing.right)] };
-    });
-    if (width < 1180) {
-      // In the flow: a photo spans the text column, a drawing stands small in the middle of it, and no voice
-      // starts beside either.
-      expect(found.floating, `${width}px`).toEqual(['none', 'none']);
-      expect(found.beside, `${width}px`).toEqual([false, false]);
-      expect(found.edges, `${width}px`).toEqual([[0, 0], [0, 0]]);
-      expect(found.drawing[1], `${width}px`).toBe(300);
-      expect(Math.abs(found.drawing[0] - found.drawing[2]), `${width}px`).toBeLessThanOrEqual(1);
-    } else {
-      expect(found.floating, `${width}px`).toEqual(['right', 'left']);
-      expect(found.beside, `${width}px`).toEqual([true, true]);
+    // The section on the team ends the text: a sheet after it gives its pictures something to end above.
+    await page.evaluate(() => document.querySelector('.longread-body')!.append(document.querySelector('.longread-body > .voice')!.cloneNode(true)));
+    const { pictures: [first, last], column, sheets, gaps, covered, overflow } = await withPictures(page, [
+      { before: 'Вымышленный абзац о том, как студия', side: 'right', ratio },
+      { before: 'Последний вымышленный абзац', side: 'right', ratio },
+    ]);
+    expect(first.beside && last.beside, at).toBe(true);
+    expect(first.left, at).toBeCloseTo(column.right + 40, 0);
+    // Stacked in the text's order, the last one higher than its paragraph and clear of the sheet.
+    expect(last.top, at).toBeGreaterThan(first.bottom + 20);
+    expect(last.top, at).toBeLessThan(last.next);
+    expect(sheets.at(-1)!.top - last.bottom, at).toBeGreaterThanOrEqual(19);
+    const pictureWidths = await page.locator('.longread-body [data-test] img').evaluateAll((images) => images.map((image) => image.getBoundingClientRect().width));
+    for (const shown of pictureWidths) {
+      if (shrinks) expect(shown, at).toBeLessThan(first.width - 1);
+      else expect(shown, at).toBeCloseTo(first.width, 0);
+      expect(shown, at).toBeGreaterThanOrEqual(first.width * 0.6 - 1);
     }
-    expect(found.gaps, `${width}px`).toEqual([]);
-    expect(found.covered, `${width}px`).toEqual([]);
-    // The sheets stay as wide as ever: their words give way to the picture, the sheet does not shrink.
-    expect(new Set(found.sheets).size, `${width}px: ${found.sheets.join(' ')}`).toBe(1);
-    expect(found.overflow, `${width}px`).toBeLessThanOrEqual(0);
+    for (const sheet of sheets) expect(sheet.width, at).toBeCloseTo(sheets[0].width, 0);
+    expect(sheets[0].width, at).toBeGreaterThan(column.width + 100);
+    expect(gaps, at).toEqual([]);
+    expect(covered, at).toEqual([]);
+    expect(overflow, at).toBeLessThanOrEqual(0);
   }
+});
+
+test('from 1180px a side picture with no room beside its text stands between the paragraphs', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the margin shows from 1180px');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(longread);
+  // Each is far taller than the one line of text between its heading and the sheet.
+  const { pictures, column, sheets, gaps, covered } = await withPictures(page, [
+    { before: 'Вымышленный абзац истории', side: 'right', ratio: '3 / 5' },
+    { before: 'Ещё один вымышленный абзац, который', side: 'left', ratio: '3 / 5' },
+  ]);
+  for (const picture of pictures) {
+    expect(picture.beside).toBe(false);
+    expect(picture.left).toBeCloseTo(column.left, 0);
+    expect(picture.width).toBeCloseTo(column.width, 0);
+  }
+  expect(sheets[0].width).toBeCloseTo(sheets[1].width, 0);
+  expect(gaps).toEqual([]);
+  expect(covered).toEqual([]);
 });
 
 test('a margin note follows its paragraph, and from 1180px stands in the right margin without a gap in the text', async ({ page, isMobile }) => {
@@ -477,17 +511,23 @@ test('a margin note follows its paragraph, and from 1180px stands in the right m
       const body = document.querySelector('.longread-body')!;
       const note = body.querySelector<HTMLElement>(':scope > p > .margin-note')!;
       const paragraph = note.parentElement!;
-      // A wide photo right after the paragraph starts while the note still stands in the margin.
+      // A wide photo right after the paragraph reaches into the margin, so the note has to end above it.
       const photo = body.querySelector('.media-figure[data-layout="wide"]')!.cloneNode(true) as HTMLElement;
       paragraph.after(photo);
       await document.fonts.ready;
+      // Between two wide photos one short paragraph has no room for the note beside it; with more text above, it has.
+      window.dispatchEvent(new Event('resize'));
+      const cramped = getComputedStyle(note).position;
+      for (let count = 0; count < 3; count += 1) paragraph.before(body.querySelector(':scope > p')!.cloneNode(true));
+      window.dispatchEvent(new Event('resize'));
       const words = document.createRange();
       words.setStart(paragraph, 0);
       words.setEndBefore(note);
       const [text, noted, block, wide] = [words, note, paragraph, photo].map((part) => part.getBoundingClientRect());
       return {
         role: note.getAttribute('role'),
-        floating: getComputedStyle(note).float,
+        cramped,
+        position: getComputedStyle(note).position,
         text: { right: text.right, bottom: text.bottom },
         note: { left: noted.left, top: noted.top, bottom: noted.bottom },
         paragraph: { right: block.right, bottom: block.bottom },
@@ -500,19 +540,20 @@ test('a margin note follows its paragraph, and from 1180px stands in the right m
     expect(found.overflow, `${width}px`).toBeLessThanOrEqual(0);
     if (width < 1180) {
       // In the text: the paragraph's last lines, under its words.
-      expect(found.floating, `${width}px`).toBe('none');
+      expect(found.position, `${width}px`).toBe('static');
       expect(found.note.top, `${width}px`).toBeGreaterThanOrEqual(found.text.bottom);
       expect(found.note.bottom, `${width}px`).toBeLessThanOrEqual(found.paragraph.bottom + 1);
     } else {
-      // In the margin: right of the text column, from the line the paragraph ends on.
-      expect(found.floating).toBe('right');
+      // In the margin: right of the text column, higher than its line so that it ends above the photo.
+      expect(found.cramped).toBe('static');
+      expect(found.position).toBe('absolute');
       expect(found.note.left).toBeGreaterThan(found.paragraph.right + 30);
       expect(found.note.top).toBeLessThan(found.text.bottom);
+      expect(found.photo.top - found.note.bottom).toBeGreaterThanOrEqual(19);
       expect(found.paragraph.bottom - found.text.bottom).toBeLessThan(8);
-      // The photo starts right below the paragraph, beside the note, and keeps to the text column.
-      expect(found.note.bottom).toBeGreaterThan(found.photo.top);
+      // The photo starts right below the paragraph and reaches into the margin, under the note.
       expect(found.photo.top - found.paragraph.bottom).toBeLessThanOrEqual(found.photoMargin + 1);
-      expect(found.photo.right).toBeLessThanOrEqual(found.paragraph.right);
+      expect(found.photo.right).toBeGreaterThan(found.note.left + 100);
     }
   }
 });

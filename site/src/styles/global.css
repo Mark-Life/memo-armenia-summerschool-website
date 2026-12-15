@@ -558,8 +558,10 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .media-figure > a.zoomable { display: block; cursor: zoom-in; }
 .media-figure img { display: block; width: 100%; height: auto; border-radius: .4rem; filter: var(--dim-photos); }
 /* The team's ink drawings (Figure with illustration): black ink on transparency, so no frame and no dimming; at
-   night the ink turns light, close to the text's ink, so it reads on the dark paper. */
-.media-figure[data-illustration] img { width: auto; max-width: 100%; max-height: 20rem; margin-inline: auto; border-radius: 0; filter: none; }
+   night the ink turns light, close to the text's ink, so it reads on the dark paper. A drawing is as wide as its
+   place and at most 20rem tall; --ratio is its width to its height (Figure.astro), so its box is known before
+   the file arrives. */
+.media-figure[data-illustration] img { width: min(100%, 20rem * var(--ratio, 1)); margin-inline: auto; border-radius: 0; filter: none; }
 @media (prefers-color-scheme: dark) { .media-figure[data-illustration] img { filter: invert(.9) sepia(.15); } }
 /* Where a picture stands between the paragraphs (below 1180px), a drawing stays small and centred instead of
    spanning the column like a photo: up to 240px on a phone, and from tablet width the 300px it has in the margin
@@ -613,14 +615,11 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* Voices: what the people of the place say (voices.ts turns every quotation of the text into this block, with the
    speaker's line above it as its caption). A voice is a sheet of lighter paper as wide as the text column, with one
    quotation mark of its own, the speaker's name, and the words set upright and a size larger than the essay around
-   them. --voice-mark is the width of the mark in the essay's type size, --voice-gap the space between mark and
-   words. */
+   them. The sheet is always a whole rectangle: no picture cuts into it or narrows it (Alex, 2026-12-15). */
 .voice {
-  --voice-mark: 1.3787; --voice-gap: 1.1rem;
-  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--voice-gap);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1rem;
   margin: 2.25rem 0; padding: 1.5rem 1.9rem 1.6rem 1.4rem; border-radius: .4rem; background: var(--paper-light);
 }
-.voice:lang(en) { --voice-mark: 1.3208; }
 /* Two voices in a row stand closer than a voice and the essay. */
 .voice + .voice { margin-top: -1.25rem; }
 /* The mark is the language's own: «ёлочки» in Russian and Armenian, “ in English. Its box is as tall as its line,
@@ -648,35 +647,8 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* From 1180px a voice reaches into the right margin as far as a wide photo does: the outer edge of the right-hand
    photo column from 1400px, the page's edge before that (Alex, 2026-12-09). Its words keep a readable measure. */
 @media (min-width: 1180px) {
-  .longread .longread-body .voice { --voice-gap: 1.3rem; padding: 2rem 2.5rem 2.1rem 1.6rem; }
-  .longread .longread-body .voice blockquote { max-width: calc(40em + var(--voice-hang)); }
-}
-/* Side pictures (photos and the team's drawings). Below 1180px they stand between the paragraphs, in the text's
-   flow, on a tablet as on a phone (Alex, 2026-12-15): a photo spans the text column and a drawing stays small and
-   centred. Nothing runs beside a picture there, so a voice is never squeezed to a few words by one.
-   From 1180px they float: a left one inside the text column, its outer edge on the column's edge, so the column
-   keeps one clean outline (Alex, 2026-12-08), and a right one in the right margin (further down). A picture never
-   leaves a gap in the text column (Alex, 2026-12-15): nothing starts below one because of it. Text and headings
-   run on beside a picture, and so do a voice's words. A story block and a wide photo, which cannot run around a
-   picture, are boxes of their own (flow-root): they stand beside it, narrower, when they start while it is still
-   there. */
-@media (min-width: 1180px) {
-  .longread-body .media-figure[data-layout="left"] { --ground-x: .75rem; float: left; margin: .4rem 2rem 1.25rem 0; }
-  .longread-body .media-figure[data-layout="right"] { --ground-x: -.75rem; float: right; }
-  /* Never two side photos beside each other (Alex, 2026-12-09): each starts below any earlier one, so two in a row
-     stand one after the other, text beside each, and never squeeze the text between them. Only the later picture
-     moves down for this, never the text. */
-  .longread-body .media-figure:is([data-layout="left"], [data-layout="right"]) { clear: both; }
-  .longread-body .media-figure[data-layout="wide"] { display: flow-root; }
-  /* A voice beside a picture: here the sheet is a plain block with the mark hung in its left padding (the same
-     picture as the grid's), so its words run on beside the picture like the essay's, and the sheet is as wide as
-     ever below it. The sheet itself gives way too: the picture stands on a ground of the page's paper that
-     reaches .75rem past it towards the text and below, and a float is painted over the sheet, so the sheet shows
-     a corner cut out for the picture. The words keep the rest of the picture's margin as the sheet's padding. */
-  .longread-body .voice { --voice-hang: calc(var(--voice-mark) * var(--text-read) + var(--voice-gap)); display: block; }
-  .longread-body .voice::before { float: left; width: calc(var(--voice-mark) * var(--text-read)); margin-right: var(--voice-gap); }
-  .longread-body .voice-speaker, .longread-body .voice blockquote { padding-left: var(--voice-hang); }
-  .longread-body .media-figure:is([data-layout="left"], [data-layout="right"]) { border-radius: .4rem; background: var(--paper); box-shadow: var(--ground-x) .75rem 0 var(--paper), 0 .75rem 0 var(--paper); }
+  .longread .longread-body .voice { column-gap: 1.3rem; padding: 2rem 2.5rem 2.1rem 1.6rem; }
+  .longread .longread-body .voice blockquote { max-width: 40em; }
 }
 .photo-slot-frame {
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .35rem;
@@ -686,32 +658,49 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* The hint under the slot's name, what the photo should show, is the team's note: in ink. */
 .photo-slot-hint { color: var(--ink); }
 /* A side slot right above a voice, a heading, a wide photo or a story list has no paragraph of its own to stand
-   beside, so it becomes a wide slot (Alex, 2026-12-09). The selector outranks the float rules around it. */
+   beside, so it becomes a wide slot (Alex, 2026-12-09). The selector outranks the rules for side pictures below. */
 .longread .longread-body .photo-slot:not([data-layout="wide"]):has(+ .voice, + .section-head, + .media-figure[data-layout="wide"], + .story-projects) {
-  float: none; display: flow-root; width: auto; margin: 2.5rem 0;
+  position: static; float: none; display: flow-root; width: auto; margin: 2.5rem 0;
 }
 .longread-body .photo-slot:not([data-layout="wide"]):has(+ .voice, + .section-head, + .media-figure[data-layout="wide"], + .story-projects) .photo-slot-frame { aspect-ratio: 16 / 9; }
 /* Below 1180px a side slot spans the column, so a lower frame keeps the text in view. */
 @media (max-width: 1179px) { .photo-slot:not([data-layout="wide"]) .photo-slot-frame { aspect-ratio: 3 / 2; } }
 .longread-body .media-figure { margin: 2.5rem 0; }
-/* From 1180px the right margin is a column of the page: a picture on the right leaves the text and stands there,
-   beside the paragraph it belongs to, and the text keeps its full measure (Alex, 2026-12-11; from 1400px before).
-   Voices, wide photos and story blocks reach into the same column, from 1400px to its outer edge, so text, photos
-   and margin share two edges (Alex, 2026-12-09).
+/* Side pictures (photos and the team's drawings). Below 1180px they stand between the paragraphs, in the text's
+   flow, on a tablet as on a phone (Alex, 2026-12-15): a photo spans the text column and a drawing stays small and
+   centred. Nothing runs beside a picture there, so a voice is never squeezed to a few words by one.
+   From 1180px a left picture floats inside the text column, its outer edge on the column's edge, so the column
+   keeps one clean outline (Alex, 2026-12-08), and the right margin is a column of the page: a picture on the
+   right leaves the text and stands there, and the text keeps its full measure (Alex, 2026-12-11; from 1400px
+   before). Voices, wide photos and story blocks reach into the same column, from 1400px to its outer edge, so
+   text, photos and margin share two edges (Alex, 2026-12-09).
+   Two rules hold together there (Alex, 2026-12-15). Nothing in the text column starts below a picture: a picture
+   never leaves a gap. And no picture cuts into a voice's sheet, a story block or a wide photo, or narrows it. So
+   a margin picture is taken out of the text's flow and the script places it (MarginColumn.astro): at its
+   paragraph's top, below any picture already there, and higher when it would otherwise run past the next block
+   that reaches into the margin, so that it ends above that block. With too little room even so, the script makes
+   the picture smaller. A picture it marks data-flow has no room at all, in the margin or, for a left one, beside
+   its text: it stands between the paragraphs, as on a tablet.
    The margin column is part of the text's box: the box is wider than the text by a picture's width (up to 300px)
    and the 2.5rem between picture and text, and everything in it but a voice, a story block and a picture keeps
-   out of that part. So a picture floats in the margin with a margin box that says where it is: a voice's words
-   stop at the text column's edge while the picture stands beside them, and a story block or a wide photo that
-   starts beside it keeps to the text column, instead of starting below the picture or running under it. (A
-   picture pulled out by a negative margin has an empty margin box: browsers lay such blocks over it.)
-   On the box itself 100% is the text column, so the page's margin is (100cqw - 100%) / 2. On what stands in the
-   box 100% is the column and the margin column together, which makes the same length 100cqw - 100%. */
+   out of that part. On the box itself 100% is the text column, so the page's margin is (100cqw - 100%) / 2. On
+   what stands in the box 100% is the column and the margin column together, which makes the same length
+   100cqw - 100%. */
 @media (min-width: 1180px) {
-  .longread .longread-body { margin-right: calc(-1 * min(300px + 2.5rem, (100cqw - 100%) / 2)); }
+  .longread .longread-body { position: relative; margin-right: calc(-1 * min(300px + 2.5rem, (100cqw - 100%) / 2)); }
   .longread .longread-body > * { --margin-col: min(300px + 2.5rem, 100cqw - 100%); }
   .longread .longread-body > :not(.voice, .story-projects, .media-figure) { margin-right: var(--margin-col); }
-  .longread .longread-body .media-figure[data-layout="left"] { width: min(300px, .42 * (100% - var(--margin-col))); }
-  .longread .longread-body .media-figure[data-layout="right"] { width: calc(var(--margin-col) - 2.5rem); margin: .4rem 0 1.25rem 2.5rem; }
+  .longread-body .media-figure[data-layout="left"] { float: left; clear: both; width: min(300px, .42 * (100% - var(--margin-col))); margin: .4rem 2rem 1.25rem 0; }
+  /* Without the script a right picture floats in the margin column. Its margin box says where it is, so a voice,
+     a wide photo or a story block that starts while it stands keeps to the text column until the picture ends:
+     narrower there, which only the script avoids. */
+  .longread-body .media-figure[data-layout="right"] { float: right; clear: both; width: calc(var(--margin-col) - 2.5rem); margin: .4rem 0 1.25rem 2.5rem; }
+  .longread-body .media-figure[data-layout="wide"] { display: flow-root; }
+  .js .longread-body > .media-figure[data-layout="right"] { position: absolute; right: 0; float: none; margin: 0; }
+  /* Not seen before it has its place: the browser may lay the page out before it reaches the script. */
+  .js .longread-body:not([data-placed]) :is(.media-figure[data-layout="right"], .margin-note) { visibility: hidden; }
+  .longread .longread-body > .media-figure[data-flow] { position: static; float: none; width: auto; margin: 2.5rem var(--margin-col) 2.5rem 0; }
+  .longread .longread-body > .media-figure[data-flow][data-illustration] { width: 300px; margin-left: calc((100% - var(--margin-col) - 300px) / 2); }
 }
 /* A margin note (MarginNote.astro): what the curious may want and the text can do without, such as the books the
    team read. It is set like a caption, small and muted, under the short rule of a footnote, which also keeps it
@@ -721,23 +710,23 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .margin-note::before { content: ""; display: block; width: 2.5rem; margin-bottom: .6rem; border-top: 1px solid var(--muted); }
 /* An entry of the note, such as a book: lines of its own, apart from the entry above. */
 .margin-note > span { display: block; margin-top: .5rem; }
-/* From 1180px the note leaves the text for the right margin and stands there as a right picture does: at the line
-   its sentence ends on, its first line on that line's baseline (the rule a line higher), or below a picture that
-   still stands there, never beside one. Like a picture it has a ground of the page's paper, for a voice's sheet
-   that starts beside it.
-   It floats inside its paragraph, whose box ends at the text column, so a negative margin takes it out, and of its
-   margin box that leaves the 1px it keeps inside the column. That 1px is what a float is known by: while the note
-   stands, a voice's words stop at the column's edge and a wide photo or a story block keeps to the column, as
-   beside a picture, and nothing starts below the note because of it. (With no margin box at all, browsers lay
-   those blocks over the note.) Inside a paragraph 100% is the text column, so the margin column is counted as
-   on the text's box above. */
+/* From 1180px the note leaves the text for the right margin and stands there as a right picture does, placed by
+   the same script and by the same rules: from the line its sentence ends on, its first line on that line's
+   baseline (the rule a line higher), below a picture that stands there, and higher when it would run past the
+   next block that reaches into the margin.
+   Without the script it floats inside its paragraph, whose box ends at the text column, so a negative margin
+   takes it out, and of its margin box that leaves the 1px it keeps inside the column. That 1px is what a float is
+   known by: a wide photo or a story block beside the note keeps to the column instead of lying over it. Inside a
+   paragraph 100% is the text column, so the margin column is counted as on the text's box above; placed by the
+   script, the note stands in that box itself. */
 @media (min-width: 1180px) {
   .longread .longread-body > p > .margin-note {
     --margin-col: min(300px + 2.5rem, (100cqw - 100%) / 2);
     float: right; clear: both; width: calc(var(--margin-col) - 2.5rem);
     margin: -.35rem calc(-1 * var(--margin-col)) 1.25rem calc(2.5rem + 1px);
-    border-radius: .4rem; background: var(--paper); box-shadow: -.75rem .75rem 0 var(--paper), 0 .75rem 0 var(--paper);
   }
+  .js .longread .longread-body > p > .margin-note { --margin-col: min(300px + 2.5rem, 100cqw - 100%); position: absolute; right: 0; float: none; margin: 0; }
+  .longread .longread-body > p > .margin-note[data-flow] { position: static; float: none; width: auto; margin: .9rem 0 0; }
 }
 
 /* A found object as a small mark (Cutout.astro): the cut-out placed in a square by the part that is drawn. */
@@ -748,9 +737,9 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
    rows, each the project's cover cropped square with its title and team. A project with no picture keeps the same
    pale square, holding its found object or its circle. The selectors name the block first, so the text's own
    paragraph and list margins (.prose) don't reach in.
-   The block is a box of its own, so it stands beside a side picture instead of below it (Alex, 2026-12-15), and it
-   counts its columns from its own width: one on a phone and beside a picture in the column, three across the
-   text column (tablet width and up), four where it reaches to the outer edge of the right margin (from 1400px). */
+   The block counts its columns from its own width: one on a phone, three across the text column (tablet width
+   and up), four where it reaches to the outer edge of the right margin (from 1400px). It is a box of its own:
+   without the script that places the margin's pictures it stands beside a picture, narrower, instead of below. */
 .story-projects { display: flow-root; container: story-projects / inline-size; margin: 2.25rem 0; padding: .9rem 0 .5rem; border-block: 1px solid var(--line); font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--leading-snug); }
 .story-projects .story-projects-label { margin: 0 0 .25rem; color: var(--muted); font-size: var(--text-sm); }
 .story-projects .story-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
@@ -940,6 +929,9 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   html.js .object-field[data-ready="false"] { animation-duration: 3s !important; }
   /* Its new height at once: a frame of the old one let scroll anchoring carry a linked object off the screen. */
   .object-field { transition: none !important; }
+  /* Their new size at once: the script that places the margin's pictures measures them right after it sizes them
+     (MarginColumn.astro), and a transition, however short, would show it the old one. */
+  .longread-body .media-figure, .longread-body .media-figure :is(img, .photo-slot-frame), .margin-note { transition: none !important; }
   .object-card:is(:focus-visible, :hover) .object-figure { transform: rotate(0deg) scale(1.035); }
 }
 

@@ -1,7 +1,7 @@
 ---
 // Photo with caption and credit, used in MDX (the longread). A click opens it full screen (Lightbox.astro) from a
 // large copy; without JavaScript the link opens that copy. An illustration (the team's ink drawings, transparent
-// PNGs) has no frame, no zoom and follows the theme's ink (global.css).
+// PNGs) has no frame, no zoom and follows the theme's ink (global.css), which sizes it from its proportions.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Photo from './Photo.astro';
@@ -27,7 +27,7 @@ const ui = uiFor(pageLocation(Astro.url).lang);
 const large = illustration ? undefined : (await getImage({ src, width: Math.min(2400, src.width), format: 'webp' })).src;
 const widths = [480, 960, ...(layout === 'wide' ? [] : [1200]), 1440, 2000].filter((width) => width < src.width).concat(src.width > 2000 ? [] : [src.width]);
 ---
-<figure class="media-figure" data-layout={layout} data-illustration={illustration || undefined}>
+<figure class="media-figure" data-layout={layout} data-illustration={illustration || undefined} style={illustration ? `--ratio: ${(src.width / src.height).toFixed(4)}` : undefined}>
   {illustration ? (
     <Photo src={src} alt={alt ?? ui.pendingAlt} widths={widths} sizes="(min-width: 720px) 300px, 240px" loading={eager ? 'eager' : 'lazy'} />
   ) : (

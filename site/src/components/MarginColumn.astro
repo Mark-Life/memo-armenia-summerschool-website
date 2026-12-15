@@ -1,0 +1,183 @@
+---
+// Places what stands in the longread's right margin from 1180px: the pictures on the right and the margin notes
+// (global.css takes them out of the text's flow once scripts run). Two rules hold together (Alex, 2026-12-15):
+// nothing in the text column starts below a picture, and no picture cuts into or narrows a block that reaches
+// into the margin (a voice's sheet, a story block, a wide photo, a video). So the pictures give way, never the
+// text or the sheets:
+//
+// - A picture stands at the top of the paragraph it is written before, and a note at the line its sentence ends
+//   on. They stack in the order of the text, never side by side, each below the one before, and a margin picture
+//   starts below a left picture of the same passage when there is room.
+// - A stack that would run past the next block reaching into the margin moves up, from its last picture, until
+//   it ends level with the text above that block. It never goes above its own section's heading or into the
+//   block that reaches into the margin before it.
+// - With too little room even so, it first closes up to 1.25rem from the blocks above and below, then its
+//   pictures shrink, drawings before photos, down to 60% (the script sets their width). A picture that still
+//   has no room stands between the paragraphs, as on a tablet, and a note after its paragraph (data-flow). So
+//   does a left picture whose text ends before the picture does.
+//
+// The script runs once the text is parsed, before the first paint, and again when the text's box changes (a
+// resize, a font arriving). Without scripts the pictures float in the margin and a block beside one is narrower.
+---
+<script is:inline>
+  (() => {
+    const body = document.querySelector('.longread-body');
+    if (!body) return;
+    const wide = window.matchMedia('(min-width: 1180px)');
+    const smallest = 0.6;
+
+    /** Tops for a stack that ends by `limit`: each at its own place or below the one before, then up from the last
+        as far as the limit asks. Returns how far the worst entry went above its own lowest top, and which. */
+    const settle = (stack, limit, between) => {
+      let next = -Infinity;
+      for (const entry of stack) {
+        entry.top = Math.max(entry.want, entry.low, next);
+        next = entry.top + entry.height + between;
+      }
+      for (let index = stack.length - 1; index >= 0; index -= 1) {
+        const entry = stack[index];
+        if (entry.top + entry.height > limit) entry.top = limit - entry.height;
+        limit = entry.top - between;
+      }
+      let over = 0;
+      let from = -1;
+      stack.forEach((entry, index) => {
+        if (entry.low - entry.top > over) [over, from] = [entry.low - entry.top, index];
+      });
+      return { over, from };
+    };
+
+    /** Lays the margin out once. False when it had to move a picture into the text, which changes the text's
+        flow: the caller then measures again. */
+    const arrange = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      // A picture starts a little below the top of its paragraph's first line, level with its capitals, and ends
+      // as far above the paragraph's bottom edge; two in a stack and a picture and a block keep these distances.
+      const inset = 0.4 * rem;
+      const between = 1.65 * rem;
+      const least = 1.25 * rem;
+      const origin = body.getBoundingClientRect();
+      const columnEdge = origin.right + parseFloat(getComputedStyle(body).marginRight) + 1;
+      const placed = (element) => getComputedStyle(element).position === 'absolute';
+      const pictureOf = (element) => element.querySelector('img, .photo-slot-frame');
+      const toFlow = (element) => {
+        element.dataset.flow = '';
+        element.style.top = '';
+        if (pictureOf(element)) pictureOf(element).style.width = '';
+        return false;
+      };
+      const entry = (element, want, low) => {
+        // Measured at full size: a width this script gave the picture earlier goes first.
+        const picture = pictureOf(element);
+        if (picture?.style.width) picture.style.width = '';
+        const height = element.getBoundingClientRect().height;
+        const size = picture?.getBoundingClientRect();
+        // `tall` is the picture's height at full size, `rest` what else the entry holds (a caption, a note's lines).
+        return { element, picture, want, low, drawing: element.hasAttribute('data-illustration'), width: size?.width ?? 0, tall: size?.height ?? 0, rest: height - (size?.height ?? 0), fit: 1, height, top: 0 };
+      };
+
+      const bands = [];
+      let stack = [];
+      let waiting = [];
+      let lefts = [];
+      let low = 0;
+      let section = 0;
+      let text = null;
+      const close = (usual, tight) => {
+        bands.push({ stack, usual, tight });
+        [stack, lefts, section, text] = [[], [], 0, null];
+      };
+      for (const child of body.children) {
+        if (child.matches('.media-figure[data-layout="right"]') && placed(child)) {
+          waiting.push(child);
+          continue;
+        }
+        const rect = child.getBoundingClientRect();
+        const top = rect.top - origin.top;
+        const bottom = rect.bottom - origin.top;
+        if (child.matches('.section-head')) section = top;
+        const clear = Math.max(0, ...lefts.map((left) => left.bottom + between));
+        for (const figure of waiting.splice(0)) stack.push(entry(figure, Math.max(top + inset, clear), Math.max(low, section)));
+        if (getComputedStyle(child).float !== 'none') {
+          lefts.push({ element: child, bottom });
+        } else if (rect.right > columnEdge) {
+          // A block that reaches into the margin: the stack above ends before it, and a left picture that still
+          // stands here would narrow it.
+          const beside = lefts.find((left) => left.bottom + least > top);
+          if (beside) return toFlow(beside.element);
+          close(text === null ? top - least : Math.min(text - inset, top - least), top - least);
+          low = bottom + least;
+        } else {
+          text = bottom;
+          const note = child.querySelector(':scope > .margin-note');
+          if (note && placed(note)) {
+            // The line the note's sentence ends on: the last line of the paragraph's words before the note.
+            const words = document.createRange();
+            words.setStart(child, 0);
+            words.setEndBefore(note);
+            const lines = words.getClientRects();
+            const last = lines[lines.length - 1] ?? rect;
+            const line = lines.length ? last.top + last.height / 2 - parseFloat(getComputedStyle(child).lineHeight) / 2 : last.top;
+            stack.push(entry(note, line - origin.top - 0.35 * rem, Math.max(low, section)));
+          }
+        }
+      }
+      for (const figure of waiting) stack.push(entry(figure, origin.height, Math.max(low, section)));
+      close(origin.height, origin.height);
+
+      for (const band of bands) {
+        if (!band.stack.length) continue;
+        let limit = band.usual;
+        for (let pass = 0; ; pass += 1) {
+          const { over, from } = settle(band.stack, limit, between);
+          if (over <= 0.5) break;
+          if (limit < band.tight) {
+            limit = Math.min(band.tight, limit + over);
+            continue;
+          }
+          // No room at full size: the pictures from the one that went too high to the end of the stack shrink.
+          const chain = band.stack.slice(from);
+          let need = over;
+          for (const drawing of [true, false]) {
+            const group = chain.filter((item) => item.drawing === drawing && item.tall > 0);
+            const room = group.reduce((sum, item) => sum + item.tall * (item.fit - smallest), 0);
+            const less = Math.min(need, room);
+            if (less <= 0) continue;
+            for (const item of group) {
+              item.fit -= ((item.fit - smallest) * less) / room;
+              item.height = item.rest + item.tall * item.fit;
+            }
+            need -= less;
+          }
+          if (need > 0.5 || pass > 8) return toFlow(chain.reduce((tallest, item) => (item.height > tallest.height ? item : tallest)).element);
+        }
+      }
+      for (const { element, picture, top, fit, width } of bands.flatMap((band) => band.stack)) {
+        const place = `${Math.round(top)}px`;
+        if (element.style.top !== place) element.style.top = place;
+        if (fit < 0.999) picture.style.width = `${(width * fit).toFixed(1)}px`;
+      }
+      return true;
+    };
+
+    const place = () => {
+      if (!wide.matches) {
+        // Narrower, the pictures stand in the text at the stylesheet's size.
+        for (const picture of body.querySelectorAll('.media-figure[data-layout="right"] :is(img, .photo-slot-frame)')) picture.style.width = '';
+        return;
+      }
+      for (const element of body.querySelectorAll('[data-flow]')) element.removeAttribute('data-flow');
+      // Each round that fails moves one picture into the text, so the rounds end.
+      for (let round = 0; round < 40 && !arrange(); round += 1);
+    };
+    try {
+      place();
+    } finally {
+      // The pictures show from here on, whatever happened above (global.css).
+      body.dataset.placed = '';
+    }
+    if (window.ResizeObserver) new ResizeObserver(place).observe(body);
+    window.addEventListener('resize', place);
+    document.fonts?.addEventListener('loadingdone', place);
+  })();
+</script>
