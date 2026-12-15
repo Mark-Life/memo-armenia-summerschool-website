@@ -32,7 +32,7 @@ const ui = uiFor(pageLocation(Astro.url).lang);
     const visiblePhotos = () => {
       const seen = new Set<string>();
       return [...document.querySelectorAll<HTMLAnchorElement>('a.zoomable')]
-        .filter((link) => link.checkVisibility?.({ visibilityProperty: true }) ?? getComputedStyle(link).visibility !== 'hidden')
+        .filter((link) => link.checkVisibility?.({ visibilityProperty: true }) ?? (link.getClientRects().length > 0 && getComputedStyle(link).visibility !== 'hidden'))
         .filter((link) => !seen.has(link.href) && Boolean(seen.add(link.href)))
         .map((link) => ({ href: link.href, alt: link.querySelector('img')?.alt ?? '' }));
     };

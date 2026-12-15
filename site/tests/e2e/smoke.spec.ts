@@ -1025,6 +1025,12 @@ test('the day / night switch is a named group, and night shows the lit photo', a
   const night = page.locator('.daynight-frame-night');
   await expect(day).toBeVisible();
   await expect(night).toBeHidden();
+  // The night photo loads only once the visitor reaches for the switch.
+  await page.waitForLoadState('load');
+  await expect(night.locator('img')).toHaveJSProperty('currentSrc', '');
+  await group.getByText('Ночь').hover();
+  await expect.poll(() => night.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(night).toBeHidden();
   await group.getByText('Ночь').click();
   await expect(group.getByRole('radio', { name: 'Ночь' })).toBeChecked();
   await expect(night).toBeVisible();
