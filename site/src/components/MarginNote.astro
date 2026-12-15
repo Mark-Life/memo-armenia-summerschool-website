@@ -1,0 +1,12 @@
+---
+// A note to a sentence of the longread: something for the curious that the text can do without, such as what the
+// team read. In MDX it is written inside the paragraph, at its end, right after the sentence it belongs to:
+//
+//   …последнее предложение абзаца.<MarginNote>Строка о том, что это.<span>Автор, [«Название»](https://…)<br />Где и когда вышло</span><span>…</span></MarginNote>
+//
+// All on the paragraph's own line: a new line that starts with a tag ends the paragraph in MDX. Each <span> is an
+// entry on lines of its own. Below 1180px the note follows its paragraph; from 1180px it stands in the right
+// margin beside the sentence (global.css). It is made of spans so that it may stand inside a paragraph: only
+// text, links, <br /> and <span> go in it.
+---
+<span class="margin-note" role="note"><slot /></span>

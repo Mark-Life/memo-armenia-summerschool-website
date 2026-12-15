@@ -707,6 +707,32 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .longread .longread-body .media-figure[data-layout="left"] { width: min(300px, .42 * (100% - var(--margin-col))); }
   .longread .longread-body .media-figure[data-layout="right"] { width: calc(var(--margin-col) - 2.5rem); margin: .4rem 0 1.25rem 2.5rem; }
 }
+/* A margin note (MarginNote.astro): what the curious may want and the text can do without, such as the books the
+   team read. It is set like a caption, small and muted, under the short rule of a footnote, which also keeps it
+   from reading as the caption of a photo above it. It is written at the end of its paragraph, so below 1180px it
+   follows the paragraph as its last lines, and runs on beside a picture like them. */
+.margin-note { display: block; margin-top: .9rem; color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-caption); }
+.margin-note::before { content: ""; display: block; width: 2.5rem; margin-bottom: .6rem; border-top: 1px solid var(--muted); }
+/* An entry of the note, such as a book: lines of its own, apart from the entry above. */
+.margin-note > span { display: block; margin-top: .5rem; }
+/* From 1180px the note leaves the text for the right margin and stands there as a right picture does: at the line
+   its sentence ends on, its first line on that line's baseline (the rule a line higher), or below a picture that
+   still stands there, never beside one. Like a picture it has a ground of the page's paper, for a voice's sheet
+   that starts beside it.
+   It floats inside its paragraph, whose box ends at the text column, so a negative margin takes it out, and of its
+   margin box that leaves the 1px it keeps inside the column. That 1px is what a float is known by: while the note
+   stands, a voice's words stop at the column's edge and a wide photo or a story block keeps to the column, as
+   beside a picture, and nothing starts below the note because of it. (With no margin box at all, browsers lay
+   those blocks over the note.) Inside a paragraph 100% is the text column, so the margin column is counted as
+   on the text's box above. */
+@media (min-width: 1180px) {
+  .longread .longread-body > p > .margin-note {
+    --margin-col: min(300px + 2.5rem, (100cqw - 100%) / 2);
+    float: right; clear: both; width: calc(var(--margin-col) - 2.5rem);
+    margin: -.35rem calc(-1 * var(--margin-col)) 1.25rem calc(2.5rem + 1px);
+    border-radius: .4rem; background: var(--paper); box-shadow: -.75rem .75rem 0 var(--paper), 0 .75rem 0 var(--paper);
+  }
+}
 
 /* A found object as a small mark (Cutout.astro): the cut-out placed in a square by the part that is drawn. */
 .cutout { position: relative; display: block; width: 100%; aspect-ratio: 1; }

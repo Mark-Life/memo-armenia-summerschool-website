@@ -452,6 +452,54 @@ test('a side picture never leaves a gap in the text column: what follows its par
   }
 });
 
+test('a margin note follows its paragraph, and from 1180px stands in the right margin without a gap in the text', async ({ page, isMobile }) => {
+  for (const width of isMobile ? [360] : [900, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(longread);
+    const found = await page.evaluate(async () => {
+      const body = document.querySelector('.longread-body')!;
+      const note = body.querySelector<HTMLElement>(':scope > p > .margin-note')!;
+      const paragraph = note.parentElement!;
+      // A wide photo right after the paragraph starts while the note still stands in the margin.
+      const photo = body.querySelector('.media-figure[data-layout="wide"]')!.cloneNode(true) as HTMLElement;
+      paragraph.after(photo);
+      await document.fonts.ready;
+      const words = document.createRange();
+      words.setStart(paragraph, 0);
+      words.setEndBefore(note);
+      const [text, noted, block, wide] = [words, note, paragraph, photo].map((part) => part.getBoundingClientRect());
+      return {
+        role: note.getAttribute('role'),
+        floating: getComputedStyle(note).float,
+        text: { right: text.right, bottom: text.bottom },
+        note: { left: noted.left, top: noted.top, bottom: noted.bottom },
+        paragraph: { right: block.right, bottom: block.bottom },
+        photo: { top: wide.top, right: wide.right },
+        photoMargin: parseFloat(getComputedStyle(photo).marginTop),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(found.role).toBe('note');
+    expect(found.overflow, `${width}px`).toBeLessThanOrEqual(0);
+    if (width < 1180) {
+      // In the text: the paragraph's last lines, under its words.
+      expect(found.floating, `${width}px`).toBe('none');
+      expect(found.note.top, `${width}px`).toBeGreaterThanOrEqual(found.text.bottom);
+      expect(found.note.bottom, `${width}px`).toBeLessThanOrEqual(found.paragraph.bottom + 1);
+    } else {
+      // In the margin: right of the text column, from the line the paragraph ends on.
+      expect(found.floating).toBe('right');
+      expect(found.note.left).toBeGreaterThan(found.paragraph.right + 30);
+      expect(found.note.top).toBeLessThan(found.text.bottom);
+      expect(found.paragraph.bottom - found.text.bottom).toBeLessThan(8);
+      // The photo starts right below the paragraph, beside the note, and keeps to the text column.
+      expect(found.note.bottom).toBeGreaterThan(found.photo.top);
+      expect(found.photo.top - found.paragraph.bottom).toBeLessThanOrEqual(found.photoMargin + 1);
+      expect(found.photo.right).toBeLessThanOrEqual(found.paragraph.right);
+    }
+  }
+});
+
 test('on a 1280px laptop a voice reaches into the right margin, short of the page edge', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a laptop width');
   await page.setViewportSize({ width: 1280, height: 800 });

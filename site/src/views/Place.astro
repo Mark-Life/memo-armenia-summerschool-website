@@ -10,6 +10,7 @@ import LongreadEnd from '../components/LongreadEnd.astro';
 import LongreadH2 from '../components/LongreadH2.astro';
 import LongreadH3 from '../components/LongreadH3.astro';
 import LongreadLink from '../components/LongreadLink.astro';
+import MarginNote from '../components/MarginNote.astro';
 import YouTube from '../components/YouTube.astro';
 import PlaceMap from '../components/PlaceMap.astro';
 import { getLocalSite, getLongreadFor, getLongreadStructure } from '../lib/content.ts';
@@ -42,7 +43,7 @@ const description = page?.data.description ?? site.home.lead ?? undefined;
     <div class="longread-layout">
       {contents.length > 1 && <LongreadContents lang={lang} items={contents} title={shareTitle} />}
       <div class="prose longread-body">
-        {Content ? <Content components={{ Figure, PhotoSlot, StoryProjects, YouTube, h2: LongreadH2, h3: LongreadH3, a: LongreadLink }} /> : <p>{ui.longreadPending}</p>}
+        {Content ? <Content components={{ Figure, MarginNote, PhotoSlot, StoryProjects, YouTube, h2: LongreadH2, h3: LongreadH3, a: LongreadLink }} /> : <p>{ui.longreadPending}</p>}
       </div>
     </div>
     {Content && <LongreadEnd lang={lang} title={shareTitle} />}
