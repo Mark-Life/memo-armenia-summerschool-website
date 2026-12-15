@@ -249,6 +249,47 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
 </Base>
 
 <script>
+  // The night photo (global.css, .daynight): it loads once the page has loaded and the switch is within 400px of the
+  // screen, or as soon as the visitor reaches for the switch. Night chosen before its photo is decoded shows the day
+  // photo until it is, then swaps.
+  for (const box of document.querySelectorAll<HTMLElement>('.daynight')) {
+    const night = box.querySelector<HTMLImageElement>('.daynight-frame-night img');
+    const choice = box.querySelector<HTMLInputElement>('.daynight-night');
+    const lever = box.querySelector<HTMLElement>('.daynight-switch');
+    if (!night || !choice || !lever) continue;
+    let decoded: Promise<void> | undefined;
+    let ready = false;
+    const load = () => {
+      night.loading = 'eager';
+      // A photo that fails to load still shows when chosen, as its alt text, rather than leave the switch stuck on day.
+      decoded ??= night.decode().catch(() => {}).then(() => {
+        ready = true;
+        if (box.dataset.night === 'wait') box.dataset.night = 'ready';
+      });
+    };
+    const choose = () => {
+      if (!choice.checked || ready) return;
+      box.dataset.night = 'wait';
+      load();
+    };
+    lever.addEventListener('pointerover', load, { once: true });
+    lever.addEventListener('focusin', load, { once: true });
+    box.addEventListener('change', choose);
+    choose();
+    const near = () => {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        load();
+      }, { rootMargin: '400px' });
+      observer.observe(lever);
+    };
+    if (document.readyState === 'complete') near();
+    else addEventListener('load', near, { once: true });
+  }
+</script>
+
+<script>
   // Back to where the visitor came from. Opened from LOST, FOUND or ПОКР АЙРУМ, the link names that page; straight
   // back from it, the browser returns to the same spot (and LOST to the same arrangement). Moving between project
   // pages or languages keeps the last of the three; anything else leads to FOUND.

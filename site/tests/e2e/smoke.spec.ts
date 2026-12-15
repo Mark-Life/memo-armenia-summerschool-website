@@ -1025,16 +1025,44 @@ test('the day / night switch is a named group, and night shows the lit photo', a
   const night = page.locator('.daynight-frame-night');
   await expect(day).toBeVisible();
   await expect(night).toBeHidden();
-  // The night photo loads only once the visitor reaches for the switch.
-  await page.waitForLoadState('load');
-  await expect(night.locator('img')).toHaveJSProperty('currentSrc', '');
-  await group.getByText('Ночь').hover();
+  // The night photo waits for the page to load, so it does not compete with the first photos.
   await expect.poll(() => night.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const started = await night.locator('img').evaluate((image: HTMLImageElement) => {
+    const entry = performance.getEntriesByName(image.currentSrc)[0];
+    const load = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).loadEventStart;
+    return { request: entry?.startTime ?? -1, load };
+  });
+  expect(started.load).toBeGreaterThan(0);
+  expect(started.request).toBeGreaterThanOrEqual(started.load);
   await expect(night).toBeHidden();
   await group.getByText('Ночь').click();
   await expect(group.getByRole('radio', { name: 'Ночь' })).toBeChecked();
   await expect(night).toBeVisible();
   await expect(day).toBeHidden();
   await expect(night).toHaveAccessibleName('Абстрактная композиция-заглушка ночью: тёмный фон и охристый круг');
+});
+
+test('night chosen before its photo arrives keeps the day photo until the night one is ready', async ({ page }) => {
+  await page.goto(`${base}found/primer-proekta-3/`);
+  const nightImage = page.locator('.daynight-frame-night img');
+  await expect.poll(() => nightImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const file = await nightImage.evaluate((image: HTMLImageElement) => image.currentSrc);
+  // Again with the night photo held back (routing also bypasses the cache).
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(file, async (route) => { await held; await route.continue(); });
+  await page.reload();
+  await page.waitForLoadState('load');
+  const group = page.getByRole('radiogroup', { name: 'День и ночь' });
+  const day = page.locator('.daynight-frame-day');
+  const night = page.locator('.daynight-frame-night');
+  await group.getByText('Ночь').click();
+  await expect(group.getByRole('radio', { name: 'Ночь' })).toBeChecked();
+  await expect(day).toBeVisible();
+  await expect(night).toBeHidden();
+  release();
+  await expect(night).toBeVisible();
+  await expect(day).toBeHidden();
+  await expect.poll(() => nightImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });
 
