@@ -383,9 +383,9 @@ test('a quotation is a voice: a sheet of its own with the speaker’s name, apar
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 
-test('a side picture never leaves a gap in the text column: what follows its paragraph starts right below it', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'pictures stand beside the text from tablet width');
-  // 900px: the picture stands inside the text column. 1440px: a right one stands in the margin.
+test('a side picture never leaves a gap in the text column: on a tablet it stands between the paragraphs, from 1180px beside them', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'pictures stand beside the text from 1180px');
+  // 900px: the picture stands in the text's flow, as on a phone. 1440px: it floats, a right one in the margin.
   for (const width of [900, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(longread);
@@ -432,18 +432,35 @@ test('a side picture never leaves a gap in the text column: what follows its par
           if (hit(box(block), box(picture))) covered.push(block.className);
         }
       }
-      return {
+      const column = box(body.querySelector(':scope > p')!);
+      const found = {
         floating: pictures.map((picture) => getComputedStyle(picture).float),
         gaps,
         covered,
-        // Each voice starts while its picture still stands, so the test has something to prove.
+        // From 1180px each voice starts while its picture still stands, so the test has something to prove.
         beside: voices.map((voice, index) => box(voice).top < box(pictures[index]).bottom),
         sheets: voices.map((voice) => Math.round(box(voice).right - box(voice).left)),
+        // How far each picture's edges are from the text column's.
+        edges: pictures.map((picture) => [Math.round(box(picture).left - column.left), Math.round(column.right - box(picture).right)]),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
+      // A drawing keeps its own size, whatever the column's.
+      (pictures[0] as HTMLElement).dataset.illustration = '';
+      const drawing = box(pictures[0]);
+      return { ...found, drawing: [Math.round(drawing.left - column.left), Math.round(drawing.right - drawing.left), Math.round(column.right - drawing.right)] };
     });
-    expect(found.floating, `${width}px`).toEqual(['right', 'left']);
-    expect(found.beside, `${width}px`).toEqual([true, true]);
+    if (width < 1180) {
+      // In the flow: a photo spans the text column, a drawing stands small in the middle of it, and no voice
+      // starts beside either.
+      expect(found.floating, `${width}px`).toEqual(['none', 'none']);
+      expect(found.beside, `${width}px`).toEqual([false, false]);
+      expect(found.edges, `${width}px`).toEqual([[0, 0], [0, 0]]);
+      expect(found.drawing[1], `${width}px`).toBe(300);
+      expect(Math.abs(found.drawing[0] - found.drawing[2]), `${width}px`).toBeLessThanOrEqual(1);
+    } else {
+      expect(found.floating, `${width}px`).toEqual(['right', 'left']);
+      expect(found.beside, `${width}px`).toEqual([true, true]);
+    }
     expect(found.gaps, `${width}px`).toEqual([]);
     expect(found.covered, `${width}px`).toEqual([]);
     // The sheets stay as wide as ever: their words give way to the picture, the sheet does not shrink.

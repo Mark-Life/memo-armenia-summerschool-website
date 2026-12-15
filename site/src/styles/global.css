@@ -561,8 +561,11 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
    night the ink turns light, close to the text's ink, so it reads on the dark paper. */
 .media-figure[data-illustration] img { width: auto; max-width: 100%; max-height: 20rem; margin-inline: auto; border-radius: 0; filter: none; }
 @media (prefers-color-scheme: dark) { .media-figure[data-illustration] img { filter: invert(.9) sepia(.15); } }
-/* On a phone a drawing stays small and centred instead of spanning the column like a photo. */
-@media (max-width: 719px) { .longread .longread-body .media-figure[data-illustration] { width: min(240px, 70%); margin-inline: auto; } }
+/* Where a picture stands between the paragraphs (below 1180px), a drawing stays small and centred instead of
+   spanning the column like a photo: up to 240px on a phone, and from tablet width the 300px it has in the margin
+   of a wider screen. */
+@media (max-width: 1179px) { .longread .longread-body .media-figure[data-illustration] { width: min(240px, 70%); margin-inline: auto; } }
+@media (min-width: 720px) and (max-width: 1179px) { .longread .longread-body .media-figure[data-illustration] { width: 300px; } }
 .media-figure figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .6rem; color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-caption); }
 .video-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .4rem; background: var(--photo-ink); }
 .video-frame iframe, .video-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -648,15 +651,18 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .longread .longread-body .voice { --voice-gap: 1.3rem; padding: 2rem 2.5rem 2.1rem 1.6rem; }
   .longread .longread-body .voice blockquote { max-width: calc(40em + var(--voice-hang)); }
 }
-/* Side pictures (photos and the team's drawings) stand inside the text column from tablet width up (a right one
-   until 1180px), their outer edge on the column's edge, so the column keeps one clean outline (Alex, 2026-12-08);
-   full width on a phone. They float, and a picture never leaves a gap in the text column (Alex, 2026-12-15):
-   nothing starts below one because of it. Text and headings run on beside a picture, and so do a voice's words.
-   A story block and a wide photo, which cannot run around a picture, are boxes of their own (flow-root): they
-   stand beside it, narrower, when they start while it is still there. */
-@media (min-width: 720px) {
-  .longread-body .media-figure[data-layout="left"] { --ground-x: .75rem; float: left; width: min(300px, 42%); margin: .4rem 2rem 1.25rem 0; }
-  .longread-body .media-figure[data-layout="right"] { --ground-x: -.75rem; float: right; width: min(300px, 42%); margin: .4rem 0 1.25rem 2rem; }
+/* Side pictures (photos and the team's drawings). Below 1180px they stand between the paragraphs, in the text's
+   flow, on a tablet as on a phone (Alex, 2026-12-15): a photo spans the text column and a drawing stays small and
+   centred. Nothing runs beside a picture there, so a voice is never squeezed to a few words by one.
+   From 1180px they float: a left one inside the text column, its outer edge on the column's edge, so the column
+   keeps one clean outline (Alex, 2026-12-08), and a right one in the right margin (further down). A picture never
+   leaves a gap in the text column (Alex, 2026-12-15): nothing starts below one because of it. Text and headings
+   run on beside a picture, and so do a voice's words. A story block and a wide photo, which cannot run around a
+   picture, are boxes of their own (flow-root): they stand beside it, narrower, when they start while it is still
+   there. */
+@media (min-width: 1180px) {
+  .longread-body .media-figure[data-layout="left"] { --ground-x: .75rem; float: left; margin: .4rem 2rem 1.25rem 0; }
+  .longread-body .media-figure[data-layout="right"] { --ground-x: -.75rem; float: right; }
   /* Never two side photos beside each other (Alex, 2026-12-09): each starts below any earlier one, so two in a row
      stand one after the other, text beside each, and never squeeze the text between them. Only the later picture
      moves down for this, never the text. */
@@ -685,8 +691,8 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   float: none; display: flow-root; width: auto; margin: 2.5rem 0;
 }
 .longread-body .photo-slot:not([data-layout="wide"]):has(+ .voice, + .section-head, + .media-figure[data-layout="wide"], + .story-projects) .photo-slot-frame { aspect-ratio: 16 / 9; }
-/* On a phone a side slot spans the column, so a lower frame keeps the text in view. */
-@media (max-width: 719px) { .photo-slot:not([data-layout="wide"]) .photo-slot-frame { aspect-ratio: 3 / 2; } }
+/* Below 1180px a side slot spans the column, so a lower frame keeps the text in view. */
+@media (max-width: 1179px) { .photo-slot:not([data-layout="wide"]) .photo-slot-frame { aspect-ratio: 3 / 2; } }
 .longread-body .media-figure { margin: 2.5rem 0; }
 /* From 1180px the right margin is a column of the page: a picture on the right leaves the text and stands there,
    beside the paragraph it belongs to, and the text keeps its full measure (Alex, 2026-12-11; from 1400px before).
@@ -710,7 +716,7 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* A margin note (MarginNote.astro): what the curious may want and the text can do without, such as the books the
    team read. It is set like a caption, small and muted, under the short rule of a footnote, which also keeps it
    from reading as the caption of a photo above it. It is written at the end of its paragraph, so below 1180px it
-   follows the paragraph as its last lines, and runs on beside a picture like them. */
+   follows the paragraph as its last lines. */
 .margin-note { display: block; margin-top: .9rem; color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-caption); }
 .margin-note::before { content: ""; display: block; width: 2.5rem; margin-bottom: .6rem; border-top: 1px solid var(--muted); }
 /* An entry of the note, such as a book: lines of its own, apart from the entry above. */
