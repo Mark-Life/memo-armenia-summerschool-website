@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CatalogueFilters from '../components/CatalogueFilters.astro';
+import NearImages from '../components/NearImages.astro';
 import ProjectTile from '../components/ProjectTile.astro';
 import { getLocalSite, getObjects, getProjects, objectsOfProject, preview, projectObjectStatus } from '../lib/content.ts';
 import { uiFor, type Lang } from '../lib/ui.ts';
@@ -35,11 +36,12 @@ const tiles = projects
       <CatalogueFilters projects={tiles.map(({ project }) => project)} lang={lang} />
       <ul class="catalogue">
         {tiles.map(({ project, status, cutout }) => (
-          <li data-project-id={project.data.id} data-studio={project.data.studio} data-medium={project.data.medium.join(' ')} data-shift={project.data.shift}>
+          <li data-project-id={project.data.id} data-studio={project.data.studio} data-medium={project.data.medium.join(' ')} data-shift={project.data.shift} data-near="no">
             <ProjectTile lang={lang} project={project} status={status} cutout={cutout} />
           </li>
         ))}
       </ul>
+      <NearImages />
       </>
     )}
   </div>

@@ -4,6 +4,7 @@
 // Without JavaScript the server layout shows as it is, and on a screen narrower than it the cards wrap instead
 // (see .object-field in global.css).
 import LangText from './LangText.astro';
+import NearImages from './NearImages.astro';
 import { cardLayout, createCollageLayout, SERVER_SEED, SERVER_WIDTH, type FieldGeometry, type FieldObject } from '../lib/collage-layout.ts';
 
 interface Props {
@@ -37,7 +38,7 @@ const geometry: FieldGeometry[] = objects.map(({ id, visualWeight, scale, intrin
     if (!object) return null;
     const card = cardLayout(object, placement, SERVER_WIDTH, index);
     return (
-      <a id={`${anchorPrefix}${object.id}`} class="object-card" href={object.href} style={card.style} data-object={object.id} data-testid="field-object">
+      <a id={`${anchorPrefix}${object.id}`} class="object-card" href={object.href} style={card.style} data-object={object.id} data-testid="field-object" data-near="no">
         {/* No visible title: the cut-out alone is the card, and this names the link. */}
         <span class="visually-hidden"><LangText text={object.label} />, {object.note ?? <>{projectWord} «<LangText text={object.projectTitle} />»</>}</span>
         {/* The object's one text, or what a placeholder's circle means; the link's name above already says it. */}
@@ -69,6 +70,7 @@ const geometry: FieldGeometry[] = objects.map(({ id, visualWeight, scale, intrin
     );
   })}
 </section>
+<NearImages />
 
 <script>
   import { cardLayout, createCollageLayout, type FieldGeometry } from '../lib/collage-layout.ts';

@@ -290,6 +290,9 @@ strong, b { font-weight: var(--weight-strong); }
   .home-keywords, .kw-stage { margin-top: 1.1rem; }
 }
 
+/* A card's image waits until the card is near the screen (NearImages.astro). */
+html.js [data-near="no"] img { display: none; }
+
 /* Object field (ObjectField.astro, docs/collage-algorithm.md) */
 .object-field { position: relative; width: 100%; margin-top: clamp(1rem, 3vw, 3rem); isolation: isolate; overflow-x: clip; }
 /* Transparent padding of a cut-out may extend past the edge; the visible part never does. */
