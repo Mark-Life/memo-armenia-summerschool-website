@@ -7,6 +7,7 @@ import LangText from './LangText.astro';
 import Pending from './Pending.astro';
 import { localizeProject, projectHref, type MuseumObject, type Project } from '../lib/content.ts';
 import type { ObjectStatus } from '../lib/issues.ts';
+import { phoneAt2x } from '../lib/density.ts';
 import { uiFor, type Lang } from '../lib/ui.ts';
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
   sizes?: string;
 }
 
-const { lang, project, status, cutout, sizes = '(min-width: 720px) 240px, 45vw' } = Astro.props;
+const { lang, project, status, cutout, sizes = `(min-width: 720px) 240px, ${phoneAt2x('45vw')}, 45vw` } = Astro.props;
 const ui = uiFor(lang);
 const text = await localizeProject(project, lang);
 const { media, studio } = project.data;
