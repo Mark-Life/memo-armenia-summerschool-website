@@ -503,6 +503,32 @@ test('from 1180px a side picture with no room beside its text stands between the
   expect(covered).toEqual([]);
 });
 
+test('from 1180px the margin waits for the fonts, and their arrival moves neither it nor the text column', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the margin shows from 1180px');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const arrive of [true, false]) {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/*.woff2', async (route) => {
+      await held;
+      await (arrive ? route.continue() : route.abort());
+    });
+    await page.goto(longread, { waitUntil: 'commit' });
+    const note = page.locator('.longread-body .margin-note').first();
+    const column = page.locator('.longread-body > p').first();
+    await note.waitFor({ state: 'attached' });
+    await expect(column).toBeVisible();
+    await expect(note).toBeHidden();
+    const { x, width } = (await column.boundingBox())!;
+    release();
+    // Shown once the fonts are in, and also when they fail.
+    await expect(note).toBeVisible();
+    const settled = (await column.boundingBox())!;
+    expect([settled.x, settled.width]).toEqual([x, width]);
+    await page.unroute('**/*.woff2');
+  }
+});
+
 test('a margin note follows its paragraph, and from 1180px stands in the right margin without a gap in the text', async ({ page, isMobile }) => {
   for (const width of isMobile ? [360] : [900, 1440]) {
     await page.setViewportSize({ width, height: 900 });

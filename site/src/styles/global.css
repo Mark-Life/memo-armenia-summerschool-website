@@ -117,6 +117,7 @@
   --text-xs: .8rem;    /* labels in capitals, credits, the language switch, map keys */
   --text-sm: .9rem;    /* captions, second lines, chips, pills, the footer */
   --text-base: 1rem;   /* facts, lists, controls */
+  --measure: 38.896em; /* the longread's column: 68 zeros of Site Sans, .572em each. Not in ch, which is wider in the fallback font: the column moved when the font arrived */
   --text-read: clamp(1rem, .936rem + .265vw, 1.0625rem); /* long text: 16px on a phone, 17px from 768, one step above the labels */
   --text-voice: 1.15em; /* a voice's words: 1.15 of the essay around them at every width (Alex, 2026-12-09) */
   --text-md: 1.15rem;  /* names on cards, a page's sub-line */
@@ -591,11 +592,11 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* Longread */
 /* The text column sits in the middle of the page (Alex, 2026-12-08). The contents and the share row after the text
    take their width from .longread-col, and the text from .longread-layout around it, so they share both edges; what
-   stands in them sets its own type size. The 68ch is counted in the sans at the reading size on all of them. */
-.longread-col { max-width: 68ch; margin-inline: auto; font-size: var(--text-read); }
+   stands in them sets its own type size. The width is counted at the reading size on all of them. */
+.longread-col { max-width: var(--measure); margin-inline: auto; font-size: var(--text-read); }
 /* The text starts as far below the header as FOUND's filters and a project's back link do: the page's own top
    padding, nothing more (Alex, 2026-12-09). A description line above it keeps a section's gap. */
-.longread-layout { position: relative; max-width: 68ch; margin: 0 auto; font-size: var(--text-read); }
+.longread-layout { position: relative; max-width: var(--measure); margin: 0 auto; font-size: var(--text-read); }
 .page-head:has(.page-sub) + .longread-layout { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
 /* The page measures the margins beside the text column against its own width (100cqw). */
 .longread { container-type: inline-size; }
@@ -697,7 +698,8 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .longread-body .media-figure[data-layout="right"] { float: right; clear: both; width: calc(var(--margin-col) - 2.5rem); margin: .4rem 0 1.25rem 2.5rem; }
   .longread-body .media-figure[data-layout="wide"] { display: flow-root; }
   .js .longread-body > .media-figure[data-layout="right"] { position: absolute; right: 0; float: none; margin: 0; }
-  /* Not seen before it has its place: the browser may lay the page out before it reaches the script. */
+  /* Not seen before it has its place, which it gets for good once the text's fonts are in (MarginColumn.astro):
+     nothing in the margin moves while the page loads. */
   .js .longread-body:not([data-placed]) :is(.media-figure[data-layout="right"], .margin-note) { visibility: hidden; }
   .longread .longread-body > .media-figure[data-flow] { position: static; float: none; width: auto; margin: 2.5rem var(--margin-col) 2.5rem 0; }
   .longread .longread-body > .media-figure[data-flow][data-illustration] { width: 300px; margin-left: calc((100% - var(--margin-col) - 300px) / 2); }
@@ -791,7 +793,7 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
    in, keep the closed list above. */
 .longread-rail { display: none; }
 @media (min-width: 960px) and (max-width: 1179px) {
-  .longread-layout:has(.longread-rail), .longread-layout:has(.longread-rail) ~ .longread-end.longread-col { margin-left: max(14.5rem, (100% - 68ch + 14.5rem) / 2); margin-right: auto; }
+  .longread-layout:has(.longread-rail), .longread-layout:has(.longread-rail) ~ .longread-end.longread-col { margin-left: max(14.5rem, (100% - var(--measure) + 14.5rem) / 2); margin-right: auto; }
   /* The contents take the whole margin, from the page's edge to 2.5rem before the text (Alex, 2026-12-08). The
      layout's left margin is (container - text + 14.5rem) / 2, and the rail's 100% is the text's width. */
   .longread .longread-rail { width: clamp(12rem, (100cqw - 100% + 9.5rem) / 2, 20rem); }
