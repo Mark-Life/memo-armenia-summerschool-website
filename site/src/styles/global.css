@@ -520,13 +520,15 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 .daynight-frames { display: grid; }
 .daynight-frame { grid-area: 1 / 1; display: block; cursor: zoom-in; }
 /* The night photo stays out of the layout, so it does not compete with the page's first photos, until the page has
-   loaded (the script in Project.astro starts it then) or the visitor reaches for the switch. Chosen before it is
-   decoded, it waits (data-night="wait") and the day photo stays until it is ready, so the frame never goes blank.
-   Both photos have the same size. */
+   loaded (the script in Project.astro starts it then) or the visitor reaches for the switch. With scripts, night shows
+   only once the script has it decoded (data-night="ready"): chosen earlier, the day photo stays, so the frame never
+   goes blank. Without scripts night shows when chosen. Both photos have the same size. */
 .daynight-frames > .daynight-frame-night { display: none; }
 .daynight:is([data-night], :has(.daynight-switch:hover, .daynight-switch:focus-within, .daynight-night:checked)) .daynight-frame-night { display: block; visibility: hidden; }
-.daynight:not([data-night="wait"]):has(.daynight-night:checked) .daynight-frame-night { visibility: visible; }
-.daynight:not([data-night="wait"]):has(.daynight-night:checked) .daynight-frame-day { visibility: hidden; }
+html:not(.js) .daynight:has(.daynight-night:checked) .daynight-frame-night,
+.daynight[data-night="ready"]:has(.daynight-night:checked) .daynight-frame-night { visibility: visible; }
+html:not(.js) .daynight:has(.daynight-night:checked) .daynight-frame-day,
+.daynight[data-night="ready"]:has(.daynight-night:checked) .daynight-frame-day { visibility: hidden; }
 
 /* Full-screen photo */
 .lightbox { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--veil); cursor: zoom-out; }

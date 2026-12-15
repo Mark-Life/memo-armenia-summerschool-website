@@ -250,25 +250,23 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
 
 <script>
   // The night photo (global.css, .daynight): it loads once the page has loaded and the switch is within 400px of the
-  // screen, or as soon as the visitor reaches for the switch. Night chosen before its photo is decoded shows the day
-  // photo until it is, then swaps.
+  // screen, or as soon as the visitor reaches for the switch. Once it is decoded the box is marked ready, and only then
+  // does night show: chosen earlier, even before this script ran, it shows the day photo until then (global.css).
   for (const box of document.querySelectorAll<HTMLElement>('.daynight')) {
     const night = box.querySelector<HTMLImageElement>('.daynight-frame-night img');
     const choice = box.querySelector<HTMLInputElement>('.daynight-night');
     const lever = box.querySelector<HTMLElement>('.daynight-switch');
     if (!night || !choice || !lever) continue;
     let decoded: Promise<void> | undefined;
-    let ready = false;
     const load = () => {
       night.loading = 'eager';
       // A photo that fails to load still shows when chosen, as its alt text, rather than leave the switch stuck on day.
       decoded ??= night.decode().catch(() => {}).then(() => {
-        ready = true;
-        if (box.dataset.night === 'wait') box.dataset.night = 'ready';
+        box.dataset.night = 'ready';
       });
     };
     const choose = () => {
-      if (!choice.checked || ready) return;
+      if (!choice.checked || box.dataset.night === 'ready') return;
       box.dataset.night = 'wait';
       load();
     };

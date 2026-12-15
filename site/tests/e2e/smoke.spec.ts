@@ -1042,25 +1042,36 @@ test('the day / night switch is a named group, and night shows the lit photo', a
   await expect(night).toHaveAccessibleName('Абстрактная композиция-заглушка ночью: тёмный фон и охристый круг');
 });
 
-test('night chosen before its photo arrives keeps the day photo until the night one is ready', async ({ page }) => {
+test('night chosen before its photo arrives, even before the page’s scripts run, keeps the day photo until the night one is ready', async ({ page }) => {
   await page.goto(`${base}found/primer-proekta-3/`);
   const nightImage = page.locator('.daynight-frame-night img');
   await expect.poll(() => nightImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   const file = await nightImage.evaluate((image: HTMLImageElement) => image.currentSrc);
-  // Again with the night photo held back (routing also bypasses the cache).
-  let release = () => {};
-  const held = new Promise<void>((resolve) => { release = resolve; });
-  await page.route(file, async (route) => { await held; await route.continue(); });
-  await page.reload();
-  await page.waitForLoadState('load');
+  // Again with the page's scripts and the night photo held back (routing also bypasses the cache).
+  const hold = () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    return { held, release };
+  };
+  const scripts = hold();
+  const photo = hold();
+  await page.route(/\/_astro\/.*\.js$/, async (route) => { await scripts.held; await route.continue(); });
+  await page.route(file, async (route) => { await photo.held; await route.continue(); });
+  await page.reload({ waitUntil: 'commit' });
   const group = page.getByRole('radiogroup', { name: 'День и ночь' });
   const day = page.locator('.daynight-frame-day');
   const night = page.locator('.daynight-frame-night');
+  // The tap comes before the scripts: the day photo stays.
   await group.getByText('Ночь').click();
   await expect(group.getByRole('radio', { name: 'Ночь' })).toBeChecked();
   await expect(day).toBeVisible();
   await expect(night).toBeHidden();
-  release();
+  // The scripts run and fetch the photo, which is still on its way: the day photo still stays.
+  scripts.release();
+  await expect(page.locator('.daynight')).toHaveAttribute('data-night', 'wait');
+  await expect(day).toBeVisible();
+  await expect(night).toBeHidden();
+  photo.release();
   await expect(night).toBeVisible();
   await expect(day).toBeHidden();
   await expect.poll(() => nightImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
