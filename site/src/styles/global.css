@@ -156,7 +156,7 @@
   --tracking-caps: .08em;
 }
 /* The place name's width differs by language: English full line ≈ 13.44em; Armenian full line ≈ 14.4em,
-   «ՊՈԿՐ ԱՅՐՈՒՄ» ≈ 7.18em (wider than «LOST & FOUND»). */
+   «ՓՈՔՐ ԱՅՐՈՒՄ» ≈ 7.1em (wider than «LOST & FOUND»; the earlier «ՊՈԿՐ ԱՅՐՈՒՄ» was a little wider still). */
 html[lang="en"] { --text-title-line: 7.3cqi; }
 html[lang="hy"] { --text-title: 13.6cqi; --text-title-line: 6.8cqi; }
 /* Wide screens: the lead is one line across the title's width. 2.45cqi fits the longest lead (≈ 39.5em in Site Sans

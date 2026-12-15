@@ -106,7 +106,7 @@ export const objectAnchor = (id: string) => `object-${id}`;
 /** Names that have a settled form outside Russian, used until a site translation says otherwise. */
 const siteDefaults: Record<Exclude<Lang, 'ru'>, { title: string; place: string; partners: Record<string, string> }> = {
   en: { title: 'Lost & Found Pokr Ayrum', place: 'POKR AYRUM', partners: { 'Человек в истории': 'Person in History' } },
-  hy: { title: 'Lost & Found Պոկր Այրում', place: 'ՊՈԿՐ ԱՅՐՈՒՄ', partners: { 'Человек в истории': 'Person in History' } },
+  hy: { title: 'Lost & Found Փոքր Այրում', place: 'ՓՈՔՐ ԱՅՐՈՒՄ', partners: { 'Человек в истории': 'Person in History' } },
 };
 
 export async function getLocalSite(lang: Lang) {

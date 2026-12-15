@@ -197,6 +197,8 @@ export const mapPlaceSchema = z.object({
   lon: longitude,
   /** Projects made at this place; empty when not yet matched. */
   projectIds: z.array(asciiId('p')).default([]),
+  /** The name in English and Armenian, from the team's translations. */
+  translations: z.object({ en: z.object({ name: nonEmpty }).optional(), hy: z.object({ name: nonEmpty }).optional() }).default({}),
 });
 
 export const mapBaseSchema = z.object({

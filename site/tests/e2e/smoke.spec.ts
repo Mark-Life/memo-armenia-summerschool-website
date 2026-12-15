@@ -938,7 +938,7 @@ test('YouTube loads nothing before the visitor presses play', async ({ page }) =
 
 test('English and Armenian mirror every page and the switch keeps the page', async ({ page }) => {
   const projects = await projectPaths(page);
-  for (const [lang, place] of [['en', 'POKR AYRUM'], ['hy', 'ՊՈԿՐ ԱՅՐՈՒՄ']] as const) {
+  for (const [lang, place] of [['en', 'POKR AYRUM'], ['hy', 'ՓՈՔՐ ԱՅՐՈՒՄ']] as const) {
     for (const path of ['', 'found/', 'pokr-ayrum/', projects[0].slice(base.length)]) {
       const response = await page.goto(`${base}${lang}/${path}`);
       expect(response?.status(), `${lang}/${path}`).toBe(200);

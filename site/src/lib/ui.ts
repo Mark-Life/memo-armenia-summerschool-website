@@ -221,7 +221,7 @@ const hy: UiStrings = {
   photoCredit: 'Լուսանկար',
   photoSlot: 'Այստեղ կլինի լուսանկար',
   illustrationSlot: 'Այստեղ կլինի նկարազարդում',
-  longreadPending: 'Պոկր Այրումի մասին տեքստը պատրաստվում է։',
+  longreadPending: 'Փոքր Այրումի մասին տեքստը պատրաստվում է։',
   notFoundTitle: 'Էջը չի գտնվել',
   notFoundText: 'Հնարավոր է՝ հղումը հնացած է։ Սկսեք առարկաների դաշտից կամ նախագծերի ցանկից։',
   instagram: 'Instagram',

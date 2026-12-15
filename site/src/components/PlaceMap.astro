@@ -11,7 +11,7 @@ import LangText from './LangText.astro';
 import Pending from './Pending.astro';
 import { getLocalSite, getProjects, href, localizeProject, preview, projectHref } from '../lib/content.ts';
 import { frameAround, inside, layoutPlaces, linePath, mapStrings, projection, reaches, shownPlaces, tallerFrame, type Box } from '../lib/map.ts';
-import type { MapData } from '../lib/schemas.ts';
+import type { MapData, MapPlace } from '../lib/schemas.ts';
 import { defaultLang, uiFor, type Lang } from '../lib/ui.ts';
 
 interface Props {
@@ -94,11 +94,12 @@ const russian = lang === defaultLang;
 const projectPlaces = full?.places.filter((place) => place.kind === 'project') ?? [];
 const notePlaces = full?.places.filter((place) => place.kind !== 'project') ?? [];
 // A place of one project goes by that project's current title, one line (Alex, 2026-12-09); the sheet's older place
-// name is left behind. Other names without Cyrillic (Green Camp) read the same in every language; others wait for a
-// translation.
-const nameOf = (place: { name: string; kind: string; links: { title: string | null }[] }) =>
+// name is left behind. Other places take their translated name; a name without Cyrillic (Green Camp) reads the same in
+// every language; the rest wait for a translation.
+const nameOf = (place: { name: string; kind: string; links: { title: string | null }[]; translations: MapPlace['translations'] }) =>
   place.kind === 'project' && place.links.length === 1 ? place.links[0].title
-  : russian || !/[а-яё]/i.test(place.name) ? place.name : null;
+  : russian ? place.name
+  : place.translations[lang as Exclude<Lang, typeof defaultLang>]?.name || (!/[а-яё]/i.test(place.name) ? place.name : null);
 const rowId = (id: string) => `place-${id}`;
 const r1 = (value: number) => Math.round(value * 10) / 10;
 ---
