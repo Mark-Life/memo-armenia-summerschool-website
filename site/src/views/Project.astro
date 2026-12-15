@@ -71,6 +71,9 @@ const main = video?.type === 'youtube' ? undefined : film ? undefined : images[0
 const hasMedia = video?.type === 'youtube' || Boolean(main) || preview;
 const process = main ? images.slice(1) : images;
 const processColumns = Math.min(6, Math.max(3, process.length));
+// From 700px the process photos share the page's width (less a gutter of clamp(1rem, 4vw, 4rem) on each side) in
+// processColumns columns with gaps of clamp(.75rem, 2vw, 1.25rem) (global.css, .process-row); below it two columns.
+const processSizes = `(min-width: 700px) calc((100vw - 2 * clamp(1rem, 4vw, 4rem) - ${processColumns - 1} * clamp(.75rem, 2vw, 1.25rem)) / ${processColumns}), 45vw`;
 const day = `daynight-${data.id}`;
 // «Back» returns to LOST, FOUND or ПОКР АЙРУМ, whichever the visitor came from (see the script below); FOUND without
 // script.
@@ -222,7 +225,7 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
           {process.map((photo) => (
             <li>
               <a class="zoomable" href={photo.large} aria-describedby="lightbox-hint">
-                <Photo src={photo.src} alt={photo.alt} widths={[320, 480, 640]} sizes="(min-width: 900px) 16vw, 45vw" />
+                <Photo src={photo.src} alt={photo.alt} widths={[320, 480, 640]} sizes={processSizes} />
               </a>
             </li>
           ))}
