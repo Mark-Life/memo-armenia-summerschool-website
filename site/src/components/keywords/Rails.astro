@@ -119,12 +119,16 @@
     let shown = 0; // how far the demonstration has moved the rows
     let scrolled = window.scrollY;
 
+    // One time through the words, as the rows are set now: on a hidden ruler that holds them twice, from the start of
+    // the first time to the start of the second. Measured each time, so a row comes round without a jump also when the
+    // font arrives after the rows were built (Safari tells nothing of that).
+    const ruler = element('span', 'kw-rails-ruler');
+    ruler.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;visibility:hidden';
+    ruler.append(element('span', '', sequence), element('span', '', sequence));
+    const loopNow = () => ruler.lastChild.getBoundingClientRect().left - ruler.firstChild.getBoundingClientRect().left;
     const place = () => {
       if (!tracks.length) return;
-      // One time through the words, as the rows are set now: so a row comes round without a jump, also when the font
-      // arrives after they were built (Safari tells nothing of that).
-      const [first, second] = tracks[0].children;
-      const loop = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      const loop = loopNow();
       tracks.forEach((track, row) => {
         const start = (loop * row) / tracks.length;
         const offset = start + (timeline ? 0 : scrolled * speedOf(row)) - dragged - shown;
@@ -299,13 +303,14 @@
       const rows = [];
       for (let row = 0; row < count; row += 1) {
         const line = element('div', 'kw-rail');
-        const track = element('span', 'kw-rail-track');
-        for (let copy = 0; copy < copies; copy += 1) track.append(element('span', '', sequence));
+        // One text for all the copies: a font that arrives later then only widens or narrows the row's words, and no
+        // copy starts somewhere else (which the browser counts as a layout shift).
+        const track = element('span', 'kw-rail-track', sequence.repeat(copies));
         line.append(track);
         tracks.push(track);
         rows.push(line);
       }
-      stage.replaceChildren(...rows, hint);
+      stage.replaceChildren(...rows, hint, ruler);
       setRuns();
       place();
     };
@@ -314,10 +319,15 @@
       if (!timeline || !tracks.length) return;
       const length = scrollLength();
       tracks.forEach((track, row) => track.style.setProperty('--kw-run', `${(speedOf(row) * length).toFixed(1)}px`));
-      const [first, second] = tracks[0].children;
-      const loop = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      const loop = loopNow();
       const copies = Math.ceil((stageWidth + speedOf(2) * length) / loop) + 1;
-      if (loop > 0) for (const track of tracks) while (track.children.length < copies) track.append(element('span', '', sequence));
+      if (loop > 0) {
+        for (const track of tracks) {
+          const text = track.firstChild;
+          const more = copies - text.length / sequence.length;
+          if (more > 0) text.appendData(sequence.repeat(more));
+        }
+      }
     };
     onWidth(build);
     // The page grows as the field below lays out and the images arrive, and its scroll length with it.
