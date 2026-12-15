@@ -6,6 +6,7 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Photo from './Photo.astro';
 import { pageLocation } from '../lib/content.ts';
+import { phoneAt2x } from '../lib/density.ts';
 import { uiFor } from '../lib/ui.ts';
 
 interface Props {
@@ -36,7 +37,7 @@ const widths = [480, 960, ...(layout === 'wide' ? [] : [1200]), 1440, 2000].filt
         src={src}
         alt={alt ?? ui.pendingAlt}
         widths={widths}
-        sizes={layout === 'wide' ? '(min-width: 1400px) 1100px, (min-width: 720px) 760px, calc(100vw - 2rem)' : '(min-width: 1180px) 340px, (min-width: 720px) 760px, calc(100vw - 2rem)'}
+        sizes={layout === 'wide' ? '(min-width: 1400px) 1100px, (min-width: 720px) 760px, calc(100vw - 2rem)' : `(min-width: 1180px) 340px, (min-width: 720px) 760px, ${phoneAt2x('calc(100vw - 2rem)')}, calc(100vw - 2rem)`}
         loading={eager ? 'eager' : 'lazy'}
       />
     </a>
