@@ -531,7 +531,7 @@ test('long text is set in the serif at one size, and what names or labels stays 
     expect((await type(selector)).family, selector).toBe('Site Sans');
   }
   // The column is as wide as the contents above it and the ways on below it, whichever family counts its 68ch.
-  const widths = await page.evaluate(() => ['.longread-layout', '.longread-body', '.longread-end'].map((selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().width)));
+  const widths = await page.evaluate(() => ['.longread-layout', '.longread-body > p', '.longread-end'].map((selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().width)));
   expect(new Set(widths).size, widths.join(' ')).toBe(1);
 
   // «История проекта» and «От автора» read as the essay does.

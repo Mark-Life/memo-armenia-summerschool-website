@@ -456,7 +456,8 @@ test('a quotation is a voice: a sheet of its own with the speaker’s name, apar
   // 1180px it reaches into the right margin as far as a wide photo does.
   const width = page.viewportSize()!.width;
   const sheet = (await named.boundingBox())!;
-  const column = (await body.boundingBox())!;
+  // The text column is a paragraph's width: from 1180px the body's own box takes in the right margin too.
+  const column = (await body.locator(':scope > p').first().boundingBox())!;
   if (width < 560) {
     expect(sheet.x).toBeCloseTo(0, 0);
     expect(sheet.width).toBeCloseTo(width, 0);
@@ -477,11 +478,80 @@ test('a quotation is a voice: a sheet of its own with the speaker’s name, apar
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 
+test('a side picture never leaves a gap in the text column: what follows its paragraph starts right below it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'pictures stand beside the text from tablet width');
+  // 900px: the picture stands inside the text column. 1440px: a right one stands in the margin.
+  for (const width of [900, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(longread);
+    // The fixture has no side picture, so its photo is copied in as a tall one, on the right above the short
+    // paragraph before the first voice and on the left above the one before the second voice and its story blocks.
+    const found = await page.evaluate(async () => {
+      const body = document.querySelector('.longread-body')!;
+      const photo = body.querySelector('.media-figure')!;
+      const voices = [...body.querySelectorAll(':scope > .voice')];
+      for (const [index, side] of ['right', 'left'].entries()) {
+        const copy = photo.cloneNode(true) as HTMLElement;
+        copy.dataset.layout = side;
+        copy.dataset.test = '';
+        copy.querySelector('img')!.style.aspectRatio = '3 / 5';
+        voices[index].previousElementSibling!.before(copy);
+      }
+      await document.fonts.ready;
+      const box = (element: Element | DOMRect) => {
+        const rect = element instanceof Element ? element.getBoundingClientRect() : element;
+        return { left: rect.left, right: rect.right, top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY };
+      };
+      type Box = ReturnType<typeof box>;
+      const hit = (a: Box, b: Box) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const pictures = [...body.querySelectorAll('[data-test]')];
+      const flow = [...body.children].filter((child) => getComputedStyle(child).float === 'none');
+      // A gap: more space between two blocks of the column than the larger of their margins.
+      const gaps = flow.slice(1).flatMap((block, index) => {
+        const above = flow[index];
+        const space = box(block).top - box(above).bottom;
+        const margins = Math.max(parseFloat(getComputedStyle(above).marginBottom), parseFloat(getComputedStyle(block).marginTop), 0);
+        return space > margins + 1 ? [`${Math.round(space)}px above «${block.textContent!.trim().slice(0, 30)}»`] : [];
+      });
+      // Words keep clear of a picture, and so do the blocks that cannot run around one.
+      const covered: string[] = [];
+      for (const picture of pictures) {
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (picture.contains(node)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          if ([...range.getClientRects()].some((line) => line.width > 0 && hit(box(line), box(picture)))) covered.push(node.textContent!.trim().slice(0, 30));
+        }
+        for (const block of body.querySelectorAll(':scope > .story-projects, :scope > .media-figure:not([data-test])')) {
+          if (hit(box(block), box(picture))) covered.push(block.className);
+        }
+      }
+      return {
+        floating: pictures.map((picture) => getComputedStyle(picture).float),
+        gaps,
+        covered,
+        // Each voice starts while its picture still stands, so the test has something to prove.
+        beside: voices.map((voice, index) => box(voice).top < box(pictures[index]).bottom),
+        sheets: voices.map((voice) => Math.round(box(voice).right - box(voice).left)),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(found.floating, `${width}px`).toEqual(['right', 'left']);
+    expect(found.beside, `${width}px`).toEqual([true, true]);
+    expect(found.gaps, `${width}px`).toEqual([]);
+    expect(found.covered, `${width}px`).toEqual([]);
+    // The sheets stay as wide as ever: their words give way to the picture, the sheet does not shrink.
+    expect(new Set(found.sheets).size, `${width}px: ${found.sheets.join(' ')}`).toBe(1);
+    expect(found.overflow, `${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
 test('on a 1280px laptop a voice reaches into the right margin, short of the page edge', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a laptop width');
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(longread);
-  const column = (await page.locator('.longread-body').boundingBox())!;
+  const column = (await page.locator('.longread-body > p').first().boundingBox())!;
   const sheet = (await page.locator('.longread-body figure.voice').first().boundingBox())!;
   expect(sheet.x).toBeCloseTo(column.x, 0);
   expect(sheet.x + sheet.width).toBeGreaterThan(column.x + column.width + 100);
