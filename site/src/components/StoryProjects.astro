@@ -1,8 +1,9 @@
 ---
 // In the longread: the projects that grew out of the story just told, as a short list of rows between its
 // paragraphs. The MDX names them by ID: <StoryProjects ids="p004 p036" />. Each row is the project's cover (its
-// first photo cropped square, a film's poster or a red circle until it has one, as on FOUND), its title and team. A project with no picture yet
-// keeps a pale square holding its found object, or the grey or red circle while that is unsettled. Every row shows:
+// first photo cropped square, or a film's poster, as on FOUND), its title and team. A project with no picture yet, films
+// included, keeps a pale square holding its found object (Яся, 2026-12-15, while the films wait for their videos), or the
+// grey or red circle while that is unsettled. Every row shows:
 // the text names these projects, so none is folded away. A project the build doesn't show is left out; an unknown ID
 // fails the preview.
 // The same blocks tell a project page which story to link back to (longread.ts).
@@ -38,8 +39,8 @@ const rows = (await Promise.all(idList.map(async (id) => {
     project,
     status: studio === 'Кино' ? 'film' : status,
     text: await localizeProject(project, lang),
-    // A film without its poster yet shows the red circle, as on FOUND, not its object.
-    cutout: status === 'certain' && studio !== 'Кино' ? owned[0]?.object : undefined,
+    // A film with no poster or photo yet shows its object, as on FOUND.
+    cutout: status === 'certain' ? owned[0]?.object : undefined,
     // As on FOUND: a film shows its poster, everyone else the first photo.
     photo: studio === 'Кино' && video ? video.poster : image?.src ?? video?.poster,
   }];

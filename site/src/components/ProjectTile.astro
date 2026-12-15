@@ -1,7 +1,7 @@
 ---
 // One project in a grid of projects (FOUND, «Другие проекты студии»): a photo of the project itself, its title and
-// team. Films show their video's poster, and a red circle until they have one (a film is not its object). Without any
-// photo, other tiles fall back to the project's object: the cut-out when settled, otherwise the grey or red circle.
+// team. Films show their video's poster. Without any photo, a tile falls back to the project's object: the cut-out when
+// settled (films too, while they wait for their videos: Яся, 2026-12-15), otherwise the grey or red circle, red for a film.
 import Photo from './Photo.astro';
 import LangText from './LangText.astro';
 import Pending from './Pending.astro';
@@ -34,13 +34,13 @@ const filmWithoutPoster = studio === 'Кино' && !photo;
     <span class="catalogue-image catalogue-photo">
       <Photo src={photo} alt="" widths={[240, 480, 600, 720]} sizes={sizes} loading="lazy" />
     </span>
-  ) : filmWithoutPoster ? (
-    <span class="catalogue-image">
-      <span class="project-circle" data-kind="film" aria-hidden="true"></span>
-    </span>
   ) : cutout ? (
     <span class="catalogue-image">
       <Photo src={cutout.data.image} alt="" widths={[240, 480]} sizes={sizes} loading="lazy" />
+    </span>
+  ) : filmWithoutPoster ? (
+    <span class="catalogue-image">
+      <span class="project-circle" data-kind="film" aria-hidden="true"></span>
     </span>
   ) : (
     <span class="catalogue-image" title={status === 'unknown' ? ui.noObject : ui.objectUncertain}>
