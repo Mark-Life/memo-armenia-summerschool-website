@@ -258,10 +258,16 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
     const lever = box.querySelector<HTMLElement>('.daynight-switch');
     if (!night || !choice || !lever) continue;
     let decoded: Promise<void> | undefined;
+    // decode() gives up when the browser picks another copy of the photo (on a rotated phone, or as the photo starts
+    // loading): then it waits for that copy. A photo that fails to load still shows when chosen, as its alt text,
+    // rather than leave the switch stuck on day.
+    const decode = (): Promise<void> => night.decode().catch(() => night.complete ? undefined : new Promise<Event>((settle) => {
+      night.addEventListener('load', settle, { once: true });
+      night.addEventListener('error', settle, { once: true });
+    }).then(decode));
     const load = () => {
       night.loading = 'eager';
-      // A photo that fails to load still shows when chosen, as its alt text, rather than leave the switch stuck on day.
-      decoded ??= night.decode().catch(() => {}).then(() => {
+      decoded ??= decode().then(() => {
         box.dataset.night = 'ready';
       });
     };
