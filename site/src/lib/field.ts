@@ -4,7 +4,8 @@ import { getObjects, getProjects, localizeObject, localizeProject, objectsOfProj
 import { webpAndAvif } from './images.ts';
 import { uiFor, type Lang } from './ui.ts';
 
-// Cards are at most ~420 px wide on a 2× screen; small cards take the 400 px candidate, and most cards on a 3× phone the 600.
+// Cards are at most ~420 px wide on a 2× screen; small cards take the 400 px candidate. A 3× phone takes the copy for 2×
+// (density.ts), so most of its cards take the 400 too.
 const LONG_EDGES = [400, 600, 800];
 
 // A placeholder circle's "cut-out": a square that its visible disc fills completely.

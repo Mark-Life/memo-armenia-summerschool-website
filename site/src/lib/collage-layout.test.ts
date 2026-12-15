@@ -214,6 +214,8 @@ test('sizes the image so that its visible pixels, not the transparent padding, t
   const centred = cardLayout({ intrinsicSize: { width: 1000, height: 500 }, visibleAlphaBounds: { x: .25, y: 0, width: .5, height: 1 } }, placement, 1400, 0);
   assert.equal(centred.imageStyle, 'width:400.0px;height:200.0px;transform:translate(calc(-50% + 0.0px), calc(-50% + 0.0px))');
   assert.equal(centred.style, 'left:100px;top:50px;width:120px;height:90px;z-index:2;--object-rotation:3.00deg');
+  // A dense phone screen takes the copy for 2×: two thirds of the drawn width.
+  assert.equal(centred.sizes, '(max-width: 719px) and (min-resolution: 2.5dppx) calc(400px * 2 / 3), 400px');
   // Visible part is the top-left quarter: the image is shifted so that quarter sits on the card's centre.
   const offCentre = cardLayout({ intrinsicSize: { width: 100, height: 100 }, visibleAlphaBounds: { x: 0, y: 0, width: .5, height: .5 } }, placement, 1400, 0);
   assert.equal(offCentre.imageStyle, 'width:400.0px;height:400.0px;transform:translate(calc(-50% + 100.0px), calc(-50% + 100.0px))');

@@ -1,5 +1,6 @@
 // Seeded placement solver for the LOST object field. Contract: docs/collage-algorithm.md.
 // Ported from prototype/lib/collage-layout.ts without the placeholder-shape atlas logic.
+import { phoneAt2x } from './density.ts';
 
 export type VisibleBounds = {
   x: number;
@@ -578,7 +579,7 @@ export function cardLayout(object: Pick<FieldGeometry, 'intrinsicSize' | 'visibl
       + `--object-rotation:${placement.rotation.toFixed(2)}deg`,
     storyAlign: storyAlignment(placement, fieldWidth),
     circleStyle: `width:${(placement.artWidth * CIRCLE_SCALE).toFixed(1)}px;height:${(placement.artHeight * CIRCLE_SCALE).toFixed(1)}px`,
-    sizes: `${Math.ceil(width)}px`,
+    sizes: `${phoneAt2x(`${Math.ceil(width)}px`)}, ${Math.ceil(width)}px`,
     loading: index < 8 ? 'eager' as const : 'lazy' as const,
     imageStyle: `width:${width.toFixed(1)}px;height:${height.toFixed(1)}px;`
       + `transform:translate(calc(-50% + ${offsetX.toFixed(1)}px), calc(-50% + ${offsetY.toFixed(1)}px))`,
