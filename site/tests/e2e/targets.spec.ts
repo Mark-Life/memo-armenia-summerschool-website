@@ -107,7 +107,8 @@ for (const [name, path] of [['home', base], ['ПОКР АЙРУМ', longread]]) 
       const label = element.closest('.place-map-credit');
       return label ? label.getBoundingClientRect().top : document.querySelector('#map .place-map-figure')!.getBoundingClientRect().bottom;
     });
-    expect(hit.top).toBeGreaterThanOrEqual(ceiling - 0.5);
+    // The probe steps a whole pixel at a time, so its edge can land up to a pixel off the label's fractional one.
+    expect(hit.top).toBeGreaterThanOrEqual(ceiling - 1);
     // At the end of the page, the credit's target stays clear of what follows the map.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     if (await credit.evaluate((element) => { const box = element.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; })) {

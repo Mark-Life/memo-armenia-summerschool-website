@@ -419,6 +419,8 @@ test('home: the instruction grows with a wide screen and stays smaller than the 
  * that the rails reach their row cap.
  */
 const manyKeywords = [
+  'ветер', 'гнездо', 'чердак', 'калитка', 'варенье', 'пасека', 'ущелье', 'родник', 'черепица', 'ключ от сарая',
+  'старое фото', 'шифоньер', 'кизил', 'перепелка', 'туман над рекой', 'медная проволока', 'обои в цветочек', 'козья тропа',
   'пример', 'находка', 'память', 'деревня', 'голос', 'старая дорога', 'камень у реки', 'вода', 'ржавый гвоздь', 'сад',
   'длинная фраза из нескольких слов подряд', 'письмо', 'забор', 'пыль', 'школьный двор', 'мост', 'тень', 'яблоня',
   'пустой дом', 'эхо', 'колодец', 'соседи', 'горная тропа', 'дождь', 'окно', 'старый автобус', 'поле', 'ночь', 'песня', 'снег',
@@ -627,7 +629,7 @@ test('home keywords: a row that comes round to the start of its words goes on wi
   expect(Math.abs((await charLeft(length)) - before - 5)).toBeLessThan(0.5);
 });
 
-test('home keywords: the rails are as large as the lead, with more rows on a narrow screen and two on a short one', async ({ page, isMobile }) => {
+test('home keywords: the rails are a step below the lead, with more rows on a narrow screen and two on a short one', async ({ page, isMobile }) => {
   await withManyKeywords(page);
   await page.goto(base);
   const rails = page.locator('.kw-rails .kw-rail');
@@ -638,14 +640,16 @@ test('home keywords: the rails are as large as the lead, with more rows on a nar
   // Each row starts elsewhere in the list, so the rows show different words.
   const starts = (await railPositions(page)).x.map((x) => Math.round(x));
   expect(new Set(starts).size).toBe(starts.length);
-  // Set in the lead's own size at every width, never larger and never smaller.
+  // A step below the lead at every width, so they draw less of the eye (Konradova, Alex, 2026-12-16): between two
+  // thirds and nine tenths of its size, never larger.
   for (const [width, height] of [[390, 664], [768, 1024], [900, 600], [1024, 768], [1440, 900], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     const type = await page.evaluate(() => ({
-      rail: getComputedStyle(document.querySelector('.kw-rail')!).fontSize,
-      lead: getComputedStyle(document.querySelector('.home-lead')!).fontSize,
+      rail: parseFloat(getComputedStyle(document.querySelector('.kw-rail')!).fontSize),
+      lead: parseFloat(getComputedStyle(document.querySelector('.home-lead')!).fontSize),
     }));
-    expect(type.rail, `${width}×${height}`).toBe(type.lead);
+    expect(type.rail / type.lead, `${width}×${height}`).toBeGreaterThanOrEqual(2 / 3);
+    expect(type.rail / type.lead, `${width}×${height}`).toBeLessThanOrEqual(0.9);
   }
 
   // A laptop screen of 1440×900 zoomed to 200%: two rows, and the instruction ends above the floating language switch.
@@ -885,9 +889,9 @@ test('home keywords: reduced motion leaves still, readable words', async ({ page
   // The wrapped list is centred and balanced, like the lead above it and the instruction below.
   await expect(page.locator('.home-keywords')).toHaveCSS('text-align', 'center');
   expect(await page.locator('.home-keywords').evaluate((list) => getComputedStyle(list).textWrapStyle ?? getComputedStyle(list).textWrap)).toBe('balance');
-  // In the lead's own size, as the rails are.
-  expect(await page.locator('.home-keywords').evaluate((list) => getComputedStyle(list).fontSize))
-    .toBe(await page.locator('.home-lead').evaluate((lead) => getComputedStyle(lead).fontSize));
+  // A step below the lead, as the rails are.
+  expect(parseFloat(await page.locator('.home-keywords').evaluate((list) => getComputedStyle(list).fontSize)))
+    .toBeLessThan(parseFloat(await page.locator('.home-lead').evaluate((lead) => getComputedStyle(lead).fontSize)));
 });
 
 test('home keywords: in the wrapped list a phrase never breaks across lines, and its dot stays with it', async ({ page }) => {

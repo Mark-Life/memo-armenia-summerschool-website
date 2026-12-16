@@ -126,7 +126,8 @@
      width. */
   --text-instruction: clamp(1.15rem, 2.7vw, 1.75rem);
   --text-xl: clamp(1.5rem, 1.336rem + .674vw, 1.875rem); /* section headings, up to 30px */
-  --text-lead: clamp(1.25rem, 4.2vw, 2.5rem); /* the home lead and its keywords */
+  --text-lead: clamp(1.25rem, 4.2vw, 2.5rem); /* the home lead */
+  --text-keywords: clamp(1.1rem, 3.2vw, 1.9rem); /* the home keywords: about three quarters of the lead, so they draw less of the eye (Konradova, Alex, 2026-12-16) */
   --text-2xl: clamp(2.4rem, 1.6rem + 3.3vw, 4.5rem); /* page titles, up to 72px, a step below the menu */
   /* The menu, which composes the title: two lines (LOST & FOUND / ПОКР АЙРУМ) with the first, longer line spanning
      the width, or the whole title on one line. Both come from the words' measured widths in Site Sans 700 at
@@ -162,7 +163,7 @@ html[lang="hy"] { --text-title: 13.6cqi; --text-title-line: 6.8cqi; }
 /* Wide screens: the lead is one line across the title's width. 2.45cqi fits the longest lead (≈ 39.5em in Site Sans
    at -.01em) with a little to spare. Re-measure if a lead gets longer; a longer one wraps onto a second line. */
 @media (orientation: landscape) and (min-width: 900px) {
-  :root { --text-lead: 2.45cqi; --text-instruction: clamp(1.15rem, 2.1cqi, 1.75rem); }
+  :root { --text-lead: 2.45cqi; --text-keywords: 1.85cqi; --text-instruction: clamp(1.15rem, 2.1cqi, 1.75rem); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -272,13 +273,13 @@ strong, b { font-weight: var(--weight-strong); }
 /* LOST (home) */
 .home-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: clamp(1rem, 3vw, 2.5rem) var(--gutter) 0; }
 /* The lead runs the title's width and scales with it; on wide screens it is one line. The keywords are shuffled on each
-   visit and set in the lead's own size: with JavaScript as rails (components/keywords/Rails.astro), whose stage takes
+   visit and set a step below the lead: with JavaScript as rails (components/keywords/Rails.astro), whose stage takes
    the list's place; without it, or with reduced motion, the list wraps, centred like the lead. The instruction sits
    centred on its own line, right above the objects; its weight sets it apart from the keywords, as the page's one
    instruction, and it grows with the screen while staying smaller than the lead. */
 .home-intro { container-type: inline-size; overflow-x: clip; }
 .home-lead { margin: 0; font-size: var(--text-lead); line-height: var(--leading-lead); letter-spacing: var(--tracking-lead); text-align: center; text-wrap: balance; }
-.home-keywords, .kw-stage { margin-top: .9rem; color: var(--muted); font-size: var(--text-lead); line-height: var(--leading-snug); }
+.home-keywords, .kw-stage { margin-top: .9rem; color: var(--muted); font-size: var(--text-keywords); line-height: var(--leading-snug); }
 .home-keywords { padding: 0; list-style: none; text-align: center; text-wrap: balance; }
 /* A phrase stays on one line with its dot: a line breaks only between two phrases. One wider than the screen wraps
    inside its own box. */
@@ -922,6 +923,10 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .footer-partners { display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
 .footer-partners li { display: flex; align-items: center; min-height: 48px; }
 .footer-partners a { display: inline-flex; align-items: center; min-height: 48px; }
+/* A partner's logo: about the height of two footer lines. At night the black letters turn light and the red flame
+   stays red. */
+.partner-logo img { display: block; width: 122px; height: auto; }
+@media (prefers-color-scheme: dark) { .partner-logo img { filter: invert(.92) hue-rotate(180deg); } }
 .footer-social { margin: 0; }
 .footer-social a { display: inline-flex; align-items: center; min-height: 48px; }
 .footer-credit { margin: 0; }
