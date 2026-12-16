@@ -384,13 +384,14 @@ test('a quotation is a voice: a sheet of its own with the speaker’s name, apar
 
 // The fixture has no side picture, so its photo is copied in before a block: on a side, at a given proportion, with
 // no caption. A copy changes no size the page's script watches, so it is told to lay the margin out again.
-type Copy = { before: string; side: 'left' | 'right'; ratio: string };
+type Copy = { before: string; side: 'left' | 'right'; ratio: string; drawing?: boolean };
 const withPictures = (page: Page, copies: Copy[]) => page.evaluate(async (copies) => {
   const body = document.querySelector('.longread-body')!;
   const photo = body.querySelector('.media-figure')!;
-  for (const { before, side, ratio } of copies) {
+  for (const { before, side, ratio, drawing } of copies) {
     const copy = photo.cloneNode(true) as HTMLElement;
     copy.dataset.layout = side;
+    if (drawing) copy.dataset.illustration = '';
     copy.dataset.test = '';
     copy.querySelector('figcaption')?.remove();
     copy.querySelector('img')!.style.aspectRatio = ratio;
@@ -408,7 +409,7 @@ const withPictures = (page: Page, copies: Copy[]) => page.evaluate(async (copies
   const beside = (element: Element) => getComputedStyle(element).float !== 'none' || getComputedStyle(element).position === 'absolute';
   const flow = [...body.children].filter((child) => !beside(child));
   return {
-    pictures: pictures.map((picture) => ({ ...box(picture), beside: beside(picture), next: box(picture.nextElementSibling!).top })),
+    pictures: pictures.map((picture) => ({ ...box(picture), beside: beside(picture), shown: getComputedStyle(picture).display !== 'none', next: box(picture.nextElementSibling!).top })),
     column: box(body.querySelector(':scope > p')!),
     sheets: [...body.querySelectorAll(':scope > .voice')].map(box),
     // A gap: more space between two blocks of the column than the larger of their margins.
@@ -501,6 +502,27 @@ test('from 1180px a side picture with no room beside its text stands between the
   expect(sheets[0].width).toBeCloseTo(sheets[1].width, 0);
   expect(gaps).toEqual([]);
   expect(covered).toEqual([]);
+});
+
+test('from 1180px a drawing with no room beside its text is left out rather than open a gap in it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the margin shows from 1180px');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(longread);
+  // Far taller than the one line of text between its heading and the sheet, as is the photo after it.
+  const { pictures, gaps, covered } = await withPictures(page, [
+    { before: 'Вымышленный абзац истории', side: 'right', ratio: '3 / 5', drawing: true },
+    { before: 'Ещё один вымышленный абзац, который', side: 'right', ratio: '3 / 5' },
+  ]);
+  const [drawing, photo] = pictures;
+  expect(drawing.shown).toBe(false);
+  expect(photo.shown).toBe(true);
+  expect(photo.beside).toBe(false);
+  expect(gaps).toEqual([]);
+  expect(covered).toEqual([]);
+
+  // Narrower the drawing is back, small between the paragraphs.
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect(page.locator('.longread-body [data-test][data-illustration]')).toBeVisible();
 });
 
 test('from 1180px the margin waits for the fonts, and their arrival moves neither it nor the text column', async ({ page, isMobile }) => {

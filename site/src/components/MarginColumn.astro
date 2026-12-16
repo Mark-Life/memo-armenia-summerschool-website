@@ -12,9 +12,10 @@
 //   it ends level with the text above that block. It never goes above its own section's heading or into the
 //   block that reaches into the margin before it.
 // - With too little room even so, it first closes up to 1.25rem from the blocks above and below, then its
-//   pictures shrink, drawings before photos, down to 60% (the script sets their width). A picture that still
-//   has no room stands between the paragraphs, as on a tablet, and a note after its paragraph (data-flow). So
-//   does a left picture whose text ends before the picture does.
+//   pictures shrink, drawings before photos, down to 60% (the script sets their width). A drawing that still
+//   has no room is left out on this width (data-aside), since standing between the paragraphs would open a gap
+//   in the text (Alex, 2026-12-16); a photo stands between them, as on a tablet, and a note after its
+//   paragraph (data-flow). So does a left picture whose text ends before the picture does.
 //
 // The script runs once the text is parsed, before the first paint, and again when the text's box changes (a
 // resize, a font arriving). The web fonts change the text's height, and with it the places, so the pictures and
@@ -69,6 +70,11 @@
         if (pictureOf(element)) pictureOf(element).style.width = '';
         return false;
       };
+      // A drawing only adds to the text, so with no room it steps aside instead of opening a gap.
+      const toAside = (element) => {
+        element.dataset.aside = '';
+        return false;
+      };
       const entry = (element, want, low) => {
         // Measured at full size: a width this script gave the picture earlier goes first.
         const picture = pictureOf(element);
@@ -91,6 +97,7 @@
         [stack, lefts, section, text] = [[], [], 0, null];
       };
       for (const child of body.children) {
+        if (child.hasAttribute('data-aside')) continue;
         if (child.matches('.media-figure[data-layout="right"]') && placed(child)) {
           waiting.push(child);
           continue;
@@ -152,7 +159,11 @@
             }
             need -= less;
           }
-          if (need > 0.5 || pass > 8) return toFlow(chain.reduce((tallest, item) => (item.height > tallest.height ? item : tallest)).element);
+          if (need > 0.5 || pass > 8) {
+            const tallest = (items) => items.reduce((most, item) => (item.height > most.height ? item : most));
+            const drawings = chain.filter((item) => item.drawing);
+            return drawings.length ? toAside(tallest(drawings).element) : toFlow(tallest(chain).element);
+          }
         }
       }
       for (const { element, picture, top, fit, width } of bands.flatMap((band) => band.stack)) {
@@ -170,7 +181,8 @@
         return;
       }
       for (const element of body.querySelectorAll('[data-flow]')) element.removeAttribute('data-flow');
-      // Each round that fails moves one picture into the text, so the rounds end.
+      for (const element of body.querySelectorAll('[data-aside]')) element.removeAttribute('data-aside');
+      // Each round that fails moves one picture into the text or out of the margin, so the rounds end.
       for (let round = 0; round < 40 && !arrange(); round += 1);
     };
     // The pictures show from here on, whatever happens in place() (global.css).

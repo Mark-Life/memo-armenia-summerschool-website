@@ -692,7 +692,8 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
    paragraph's top, below any picture already there, and higher when it would otherwise run past the next block
    that reaches into the margin, so that it ends above that block. With too little room even so, the script makes
    the picture smaller. A picture it marks data-flow has no room at all, in the margin or, for a left one, beside
-   its text: it stands between the paragraphs, as on a tablet.
+   its text: it stands between the paragraphs, as on a tablet. A drawing with no room (data-aside) is left out
+   instead, since it would open a gap in the text.
    The margin column is part of the text's box: the box is wider than the text by a picture's width (up to 300px)
    and the 2.5rem between picture and text, and everything in it but a voice, a story block and a picture keeps
    out of that part. On the box itself 100% is the text column, so the page's margin is (100cqw - 100%) / 2. On
@@ -713,6 +714,7 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
      nothing in the margin moves while the page loads. */
   .js .longread-body:not([data-placed]) :is(.media-figure[data-layout="right"], .margin-note) { visibility: hidden; }
   .longread .longread-body > .media-figure[data-flow] { position: static; float: none; width: auto; margin: 2.5rem var(--margin-col) 2.5rem 0; }
+  .longread .longread-body > .media-figure[data-aside] { display: none; }
   .longread .longread-body > .media-figure[data-flow][data-illustration] { width: 300px; margin-left: calc((100% - var(--margin-col) - 300px) / 2); }
 }
 /* A margin note (MarginNote.astro): what the curious may want and the text can do without, such as the books the
