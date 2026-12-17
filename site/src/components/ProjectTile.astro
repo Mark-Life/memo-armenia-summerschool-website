@@ -7,7 +7,7 @@ import LangText from './LangText.astro';
 import Pending from './Pending.astro';
 import { localizeProject, projectHref, type MuseumObject, type Project } from '../lib/content.ts';
 import type { ObjectStatus } from '../lib/issues.ts';
-import { phoneAt2x } from '../lib/density.ts';
+import { catalogueSizes, coverWidths } from '../lib/tile-sizes.ts';
 import { uiFor, type Lang } from '../lib/ui.ts';
 
 interface Props {
@@ -19,7 +19,7 @@ interface Props {
   sizes?: string;
 }
 
-const { lang, project, status, cutout, sizes = `(min-width: 720px) 240px, ${phoneAt2x('45vw')}, 45vw` } = Astro.props;
+const { lang, project, status, cutout, sizes = catalogueSizes } = Astro.props;
 const ui = uiFor(lang);
 const text = await localizeProject(project, lang);
 const { media, studio } = project.data;
@@ -28,11 +28,15 @@ const image = media.find((item) => item.type === 'image');
 // The film studio's main piece is its video, so its poster leads; everyone else's first photo does.
 const photo = studio === 'Кино' && video ? video.poster : image?.src ?? video?.poster;
 const filmWithoutPoster = studio === 'Кино' && !photo;
+// The cover is cut square from the photo's middle, as the tile's square shows it, so no file carries pixels the tile
+// leaves out (tile-sizes.ts).
+const squares = photo ? coverWidths(photo.width, photo.height) : [];
+const square = squares.at(-1);
 ---
 <a class="catalogue-tile" href={projectHref(project.data.slug, lang)}>
   {photo ? (
     <span class="catalogue-image catalogue-photo">
-      <Photo src={photo} alt="" widths={[240, 480, 600, 720]} sizes={sizes} loading="lazy" />
+      <Photo src={photo} alt="" width={square} height={square} fit="cover" widths={squares} sizes={sizes} loading="lazy" />
     </span>
   ) : cutout ? (
     <span class="catalogue-image">

@@ -17,6 +17,7 @@ import Prose from '../components/Prose.astro';
 import YouTube from '../components/YouTube.astro';
 import { getLocalSite, getLongreadStructure, getObjects, getProjects, href, localizeObject, localizeProject, objectAnchor, objectsOfProject, preview, projectObjectStatus, studioHref, type ObjectEntry, type Project } from '../lib/content.ts';
 import { storyOf } from '../lib/longread.ts';
+import { relatedSizes } from '../lib/tile-sizes.ts';
 import { mapStrings } from '../lib/map.ts';
 import { uiFor, type Lang } from '../lib/ui.ts';
 
@@ -265,10 +266,9 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
         <h2 id="project-related">{ui.moreFromStudio}</h2>
         <p class="project-related-all"><a href={studioHref(data.studio!, lang)}>{ui.allFromStudio}</a></p>
         <ul class="catalogue project-related-list">
-          {/* Below 720px a tile is min(42%, 12rem) of the text column, which is the screen less a gutter of max(1rem, 4vw) on each side. */}
           {studioTiles.map(({ project: other, status: otherStatus, cutout }) => (
             <li data-project-id={other.data.id} data-studio={other.data.studio}>
-              <ProjectTile lang={lang} project={other} status={otherStatus} cutout={cutout} sizes="(min-width: 720px) 240px, (min-width: 497px) 12rem, (min-width: 400px) 38.64vw, calc(42vw - .84rem)" />
+              <ProjectTile lang={lang} project={other} status={otherStatus} cutout={cutout} sizes={relatedSizes} />
             </li>
           ))}
         </ul>
