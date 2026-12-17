@@ -8,7 +8,9 @@
 // - "row": the process photos below the texts, across the page. Rows of a comfortable height for the page's width; on
 //   a wide page a row never grows past 1.6 times that, so a last row of few stands at that height from the left instead
 //   of filling the page's width. A lone photo is as wide as the texts' column above it, the main photo's width on a
-//   wide page; no photo is taller than three quarters of the screen.
+//   wide page; no photo is taller than three quarters of the screen. That screen is measured again only when the page's
+//   width changes: a phone's toolbar that shows or hides while scrolling changes only the height, and a photo that
+//   grew and shrank with it would move everything below.
 // Each photo then asks for a file as wide as it is shown (its `sizes`). Without scripts the CSS shows the photos whole
 // too: beside the texts in columns, below them in rows of one height (global.css).
 ---
@@ -27,6 +29,8 @@
     const n = items.length;
     const most = beside ? 4 : 5;
     let last = '';
+    let screenWidth = 0;
+    let screen = 0;
     const lay = () => {
       list.classList.add('justified');
       // The exact width, less half a pixel: clientWidth rounds, and a row a hair too wide would wrap.
@@ -35,7 +39,10 @@
       const target = beside && wide.matches && texts ? texts.getBoundingClientRect().height : 0;
       // Narrow, or under the texts: rows near a comfortable height. A row across a wide page is lower for its width.
       const ideal = beside || width < 700 ? Math.min(300, Math.max(150, width * 0.42)) : Math.min(360, Math.max(220, width * 0.22));
-      const screen = window.innerHeight * 0.75;
+      if (window.innerWidth !== screenWidth) {
+        screenWidth = window.innerWidth;
+        screen = window.innerHeight * 0.75;
+      }
       const tallest = beside ? Infinity : width < 700 ? screen : ideal * 1.6;
       const column = beside ? width : Math.min(width, document.querySelector('.project-texts')?.getBoundingClientRect().width || width);
       const cap = (row) => (!beside && n === 1 ? Math.min(column / row[0].ratio, screen) : tallest);
