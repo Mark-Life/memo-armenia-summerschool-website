@@ -77,10 +77,10 @@ const process = main ? images.slice(1) : images;
 // comfortable height). Without scripts they stand in two columns at their own proportions, one for one or two photos.
 const besideTexts = !where && process.length > 0;
 const sideColumns = process.length > 2 ? 2 : 1;
-// A photo may take the whole column: from 900px the page's width (less the gutters) after the texts' min(40rem, 55%)
-// and the gap of clamp(2rem, 6vw, 7rem) (global.css, .project-row); below it the page's width.
+// A photo may take the whole column: from 900px the page's width (less the gutters, and at most 100rem) after the
+// texts' min(40rem, 55%) and the gap of clamp(2rem, 6vw, 7rem) (global.css, .project-row); below it the page's width.
 // JustifiedRows then gives each photo the width it is shown at.
-const sideSizes = '(min-width: 900px) calc(100vw - 2 * clamp(1rem, 4vw, 4rem) - min(40rem, 55vw) - clamp(2rem, 6vw, 7rem)), 92vw';
+const sideSizes = '(min-width: 900px) calc(min(100vw - 2 * clamp(1rem, 4vw, 4rem), 100rem) - min(40rem, 55vw) - clamp(2rem, 6vw, 7rem)), 92vw';
 // The process photos below the texts stand whole in rows of one height (JustifiedRows sets each one's width and the
 // file it asks for). Until then, and without scripts, each is as wide as its height in the CSS, clamp(9rem, 22vw,
 // 20rem) (global.css, .process-row), times its proportions, and never wider than the page.

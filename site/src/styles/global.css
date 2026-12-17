@@ -420,6 +420,9 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 @media (min-width: 300px) and (max-width: 359px) { .catalogue-title { hyphens: auto; overflow-wrap: break-word; } }
 
 /* Project page */
+/* At most 100rem (1600px) wide, in the middle of a wider screen, so the piece, its facts, texts and map stay together
+   instead of the right column taking all the width (Alex, 2026-12-18). Up to 1728px the gutters decide, as before. */
+.page-shell.project { margin-inline: max(var(--gutter), (100% - 100rem) / 2); }
 .back-row { margin: 0 0 1.5rem; }
 .back-link { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--text-sm); }
 .project-head { margin: 0 0 2rem; }
