@@ -695,14 +695,29 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
    its text: it stands between the paragraphs, as on a tablet. A drawing with no room moves down the margin to
    the next text with room instead, since it would open a gap in the text; past the end of the text it is left
    out (data-aside).
-   The margin column is part of the text's box: the box is wider than the text by a picture's width (up to 300px)
-   and the 2.5rem between picture and text, and everything in it but a voice, a story block and a picture keeps
-   out of that part. On the box itself 100% is the text column, so the page's margin is (100cqw - 100%) / 2. On
-   what stands in the box 100% is the column and the margin column together, which makes the same length
-   100cqw - 100%. */
+   The margin column is part of the text's box: the box is wider than the text by a picture's width and the 2.5rem
+   between picture and text, and everything in it but a voice, a story block and a picture keeps out of that part.
+   Where the margins go (Alex, 2026-12-17): the text is --lr-text wide, its left edge --lr-offset from the page's
+   and the margin column --lr-right wide, all counted from the page's width (100cqw), so they mean the same length
+   on every element that uses them. Without contents the text stands in the middle and the margin column takes up
+   to 300px and its gap. With contents, on a screen where the text in the middle would leave the contents more than
+   their 15rem, the text moves left until the contents have just that, and the margin column on the right takes
+   what it gains, up to a 400px picture and its gap; on a wider screen contents, text and margin column stand
+   centred together. */
 @media (min-width: 1180px) {
-  .longread .longread-body { position: relative; margin-right: calc(-1 * min(300px + 2.5rem, (100cqw - 100%) / 2)); }
-  .longread .longread-body > * { --margin-col: min(300px + 2.5rem, 100cqw - 100%); }
+  .longread {
+    --lr-text: calc(38.896 * var(--text-read)); /* --measure at the reading size */
+    --lr-offset: calc((100cqw - var(--lr-text)) / 2);
+    --lr-right: min(300px + 2.5rem, (100cqw - var(--lr-text)) / 2);
+  }
+  .longread:has(.longread-rail) {
+    --lr-offset: min((100cqw - var(--lr-text)) / 2, max(17.5rem, (100cqw - var(--lr-text) - 17.5rem - 400px - 2.5rem) / 2 + 17.5rem));
+    --lr-right: min(400px + 2.5rem, 100cqw - var(--lr-text) - var(--lr-offset));
+  }
+  .longread-layout:has(.longread-rail), .longread-layout:has(.longread-rail) ~ .longread-end.longread-col { margin-left: var(--lr-offset); margin-right: auto; }
+  .longread .longread-rail { width: min(15rem, var(--lr-offset) - 2.5rem); }
+  .longread .longread-body { position: relative; margin-right: calc(-1 * var(--lr-right)); }
+  .longread .longread-body > * { --margin-col: var(--lr-right); }
   .longread .longread-body > :not(.voice, .story-projects, .media-figure) { margin-right: var(--margin-col); }
   .longread-body .media-figure[data-layout="left"] { float: left; clear: both; width: min(300px, .42 * (100% - var(--margin-col))); margin: .4rem 2rem 1.25rem 0; }
   /* Without the script a right picture floats in the margin column. Its margin box says where it is, so a voice,
@@ -737,11 +752,11 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
    script, the note stands in that box itself. */
 @media (min-width: 1180px) {
   .longread .longread-body > p > .margin-note {
-    --margin-col: min(300px + 2.5rem, (100cqw - 100%) / 2);
+    --margin-col: var(--lr-right);
     float: right; clear: both; width: calc(var(--margin-col) - 2.5rem);
     margin: -.35rem calc(-1 * var(--margin-col)) 1.25rem calc(2.5rem + 1px);
   }
-  .js .longread .longread-body > p > .margin-note { --margin-col: min(300px + 2.5rem, 100cqw - 100%); position: absolute; right: 0; float: none; margin: 0; }
+  .js .longread .longread-body > p > .margin-note { --margin-col: var(--lr-right); position: absolute; right: 0; float: none; margin: 0; }
   .longread .longread-body > p > .margin-note[data-flow] { position: static; float: none; width: auto; margin: .9rem 0 0; }
 }
 
