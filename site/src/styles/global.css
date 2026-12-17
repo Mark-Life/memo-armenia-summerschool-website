@@ -577,9 +577,11 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .lightbox-prev { left: max(12px, env(safe-area-inset-left)); }
 .lightbox-next { right: max(12px, env(safe-area-inset-right)); }
 .lightbox-step[hidden], .lightbox-count[hidden] { display: none; }
+/* The count stands on a pill of the buttons' paper, so it reads over a light photo as over the veil. */
 .lightbox-count {
   position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; margin: 0;
-  color: var(--veil-button); font-size: var(--text-sm); font-variant-numeric: tabular-nums;
+  padding: .15rem .7rem; border-radius: 999px; background: var(--veil-button);
+  color: var(--photo-ink); font-size: var(--text-sm); font-variant-numeric: tabular-nums;
 }
 
 /* Only a link (a long address) may break inside a word. Running text never does: beside a photo, a word that has
