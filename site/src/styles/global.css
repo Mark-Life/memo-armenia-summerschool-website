@@ -477,6 +477,13 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 .process-row img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .4rem; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
 .process-row a:hover img { transform: scale(1.02); }
 @media (min-width: 700px) { .process-row { grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); } }
+/* Photos beside the texts (a project without «where»): columns that keep each photo's proportions, filled top to
+   bottom; under the texts on narrower screens. */
+.side-photos { columns: var(--columns, 2); column-gap: clamp(.75rem, 2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+.side-photos li { break-inside: avoid; margin-bottom: clamp(.75rem, 2vw, 1.25rem); }
+.side-photos a { display: block; cursor: zoom-in; }
+.side-photos img { display: block; width: 100%; height: auto; border-radius: .4rem; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
+.side-photos a:hover img { transform: scale(1.02); }
 /* The studio's other projects: FOUND's tiles; on phones one row that scrolls sideways to the screen edges. */
 .project-related { margin-top: clamp(4rem, 10vw, 7rem); min-width: 0; } /* a grid item: lets the phone carousel scroll inside instead of widening the page */
 .project-related h2 { font-size: var(--text-xl); margin: 0; }
