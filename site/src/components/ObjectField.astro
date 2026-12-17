@@ -142,6 +142,30 @@ const geometry: FieldGeometry[] = objects.map(({ id, visualWeight, scale, intrin
       width = measured;
       render();
     };
+    // The story card opens under its object. Where the screen has no room for it there and has more above the
+    // object, it opens above, clear of the focus ring (global.css). Measured when it opens, by hover or by keyboard
+    // focus, and again a frame later, once a focused object has been scrolled into view.
+    const placeStory = (card: HTMLElement) => {
+      const story = card.querySelector<HTMLElement>('.object-story');
+      if (!story) return;
+      story.removeAttribute('data-above');
+      const box = story.getBoundingClientRect();
+      if (!box.height) return;
+      const object = card.getBoundingClientRect();
+      const margin = 12;
+      if (box.bottom <= innerHeight - margin) return;
+      const roomAbove = object.top - margin;
+      if (roomAbove >= box.height + margin || roomAbove > innerHeight - object.bottom) story.setAttribute('data-above', '');
+    };
+    const opened = (event: Event) => {
+      const card = event.target instanceof Element ? event.target.closest<HTMLElement>('.object-card') : null;
+      if (!card) return;
+      placeStory(card);
+      requestAnimationFrame(() => placeStory(card));
+    };
+    field.addEventListener('pointerover', opened);
+    field.addEventListener('focusin', opened);
+
     // Promote the visit's first images only after placement, so the fixed server seed does not
     // eagerly request unrelated offscreen cut-outs. Native lazy loading also covers the no-JS layout.
     measure();
