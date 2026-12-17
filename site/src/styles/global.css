@@ -485,12 +485,15 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 .project-main-media:empty { display: none; }
 .project-process { margin-top: clamp(3rem, 8vw, 5.5rem); }
 /* The process photos below the texts: whole, each at its own proportions (Alex, 2026-12-10), in rows of one height.
-   JustifiedRows.astro fits the rows to the page's width; without it the rows keep one height and end where they end. */
+   JustifiedRows.astro fits the rows to the page's width. Without it (no scripts, or more photos than it lays out) each
+   photo keeps one height where the page has room and shrinks whole where it hasn't, so a panorama on a phone is
+   narrower and lower rather than cut. */
 .process-row { display: flex; flex-wrap: wrap; gap: clamp(.75rem, 2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
 .process-row li { flex: 0 0 auto; max-width: 100%; }
 .process-row a { display: block; cursor: zoom-in; }
-.process-row img { display: block; width: auto; max-width: 100%; height: clamp(9rem, 22vw, 20rem); object-fit: cover; border-radius: .4rem; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
-.process-row.justified img { width: 100%; }
+.process-row img { display: block; width: auto; max-width: 100%; height: auto; max-height: clamp(9rem, 22vw, 20rem); border-radius: .4rem; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
+/* The script gives each photo its row's height and its own width; cover only hides a fraction of a pixel's rounding. */
+.process-row.justified img { width: 100%; max-height: none; object-fit: cover; }
 .process-row a:hover img { transform: scale(1.02); }
 /* Photos beside the texts (a project without «where»): columns that keep each photo's proportions, filled top to
    bottom; under the texts on narrower screens. */
