@@ -105,12 +105,12 @@ const r1 = (value: number) => Math.round(value * 10) / 10;
 ---
 {full && (
   <section class="place-map" id="map" aria-labelledby="place-map-title" data-place-map>
-    <div class="place-map-layout">
+    <div class="place-map-layout" style={`--map-aspect: ${(full.width / full.height).toFixed(3)}`}>
       {/* Wide screens: the title and the drawing stay in view together while the list scrolls. */}
       <div class="place-map-main">
       {/* The map is named as the header names the place (Alex, 2026-12-09). */}
       <h2 id="place-map-title">{site.menu.place}</h2>
-      <figure class="place-map-figure" style={`--map-aspect: ${(full.width / full.height).toFixed(3)}`}>
+      <figure class="place-map-figure">
         {/* Narrow screens: the drawing is wider than the screen and swipes sideways. */}
         <div class="place-map-scroll">
         <svg class="place-map-svg" viewBox={`0 0 ${full.width} ${full.height}`} role="group" aria-label={strings.map}>

@@ -1134,23 +1134,29 @@ a.pm-item:hover .pm-name, .place-map-list > li[data-active] .pm-name { text-deco
 }
 /* Where the drawing doesn't swipe, the title and the whole drawing fit on the screen together. On a short screen
    (a phone on its side) it keeps the swiping drawing's scale instead, so the markers stay readable and tappable;
-   the page scrolls past it. */
-.place-map-figure { --map-fit: calc((100svh - 2rem - var(--map-head, 4.5rem)) * var(--map-aspect, 1.2)); }
+   the page scrolls past it. --map-fit is the width at which the drawing and its title fill the screen's height. */
+.place-map-layout { --map-fit: calc((100svh - 2rem - var(--map-head, 4.5rem)) * var(--map-aspect, 1.2)); }
 @container (min-width: 40rem) {
   .place-map-figure { width: min(100%, max(40rem, var(--map-fit))); }
 }
 /* Wide (iPad landscape and up, an iPad mini with Safari's sidebar open too): the map on the left, the list beside
    it, starting level with the drawing. On the narrower of these screens the list takes a third, so the drawing keeps
-   the rest. */
-@container (min-width: 48rem) {
-  .place-map-layout { grid-template-columns: minmax(0, 1fr) minmax(15rem, min(24rem, 34cqw)); align-items: start; }
-  /* Beside the list the drawing stays in view, so there it always fits the screen. */
-  .place-map-figure { width: min(100%, var(--map-fit)); }
-  /* The title and the drawing stay in the vertical centre of the screen while the list scrolls (without the
-     script, at the top). */
-  .place-map-main { position: sticky; top: max(1rem, calc(50vh - var(--map-half, 50vh))); }
-  .place-map-lists { padding-top: var(--map-head, 4.5rem); }
-  .place-map-list { grid-template-columns: minmax(0, 1fr); }
+   the rest. Only on a screen tall enough for the drawing to keep about 530px of width beside the list (34rem): on a
+   shorter one, such as a phone on its side, a drawing fitted to the height had markers too small to read or tap, so
+   there the list stays below it, as on a narrow screen.
+   On a screen wider than the drawing and the list need, the two stand together in the middle, the drawing's column
+   no wider than the drawing (Alex, 2026-12-18). */
+@media (min-height: 34rem) {
+  @container (min-width: 48rem) {
+    .place-map-layout { grid-template-columns: minmax(0, var(--map-fit)) minmax(15rem, min(24rem, 34cqw)); justify-content: center; align-items: start; }
+    /* Beside the list the drawing stays in view, so there it always fits the screen. */
+    .place-map-figure { width: min(100%, var(--map-fit)); }
+    /* The title and the drawing stay in the vertical centre of the screen while the list scrolls (without the
+       script, at the top). */
+    .place-map-main { position: sticky; top: max(1rem, calc(50vh - var(--map-half, 50vh))); }
+    .place-map-lists { padding-top: var(--map-head, 4.5rem); }
+    .place-map-list { grid-template-columns: minmax(0, 1fr); }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .pm-dot, .place-map-list > li::before { transition: none; }
