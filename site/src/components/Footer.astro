@@ -1,7 +1,9 @@
 ---
 // A partner whose site has a logo here shows the logo as its link, the name as the image's text (the team asked for
-// the Zukunft MEMORIAL wordmark: Konradova in Slack, Alex, 2026-12-16). The others show their name.
+// the Zukunft MEMORIAL wordmark: Konradova in Slack, Alex, 2026-12-16; Человек в истории's framed logo from
+// personinhistory.org: Alex, 2026-12-17). The others show their name. Each logo has its own width in CSS pixels.
 import { Picture } from 'astro:assets';
+import personInHistory from '../assets/partners/person-in-history.png';
 import zukunftMemorial from '../assets/partners/zukunft-memorial.png';
 import Pending from './Pending.astro';
 import type { LocalSite } from '../lib/content.ts';
@@ -14,7 +16,10 @@ interface Props {
 
 const { footer } = Astro.props.site;
 const ui = uiFor(Astro.props.lang);
-const logos: Record<string, ImageMetadata> = { 'zukunft-memorial.org': zukunftMemorial };
+const logos: Record<string, { src: ImageMetadata; width: number }> = {
+  'personinhistory.org': { src: personInHistory, width: 150 },
+  'zukunft-memorial.org': { src: zukunftMemorial, width: 122 },
+};
 const logoOf = (url: string | null | undefined) => {
   try {
     return url ? logos[new URL(url).hostname.replace(/^www\./, '')] : undefined;
@@ -37,7 +42,7 @@ const logoOf = (url: string | null | undefined) => {
         return (
           <li>
             {partner.url && logo ? (
-              <a class="partner-logo" href={partner.url} rel="noopener"><Picture src={logo} alt={partner.name} width={122} densities={[1, 2, 3]} formats={['avif']} fallbackFormat="webp" /></a>
+              <a class="partner-logo" href={partner.url} rel="noopener" style={`--logo-width: ${logo.width}px`}><Picture src={logo.src} alt={partner.name} width={logo.width} densities={[1, 2, 3]} formats={['avif']} fallbackFormat="webp" /></a>
             ) : partner.url ? <a href={partner.url} rel="noopener">{partner.name}</a> : partner.name}
           </li>
         );

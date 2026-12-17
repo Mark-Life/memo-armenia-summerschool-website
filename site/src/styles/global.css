@@ -926,9 +926,9 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .footer-partners { display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
 .footer-partners li { display: flex; align-items: center; min-height: 48px; }
 .footer-partners a { display: inline-flex; align-items: center; min-height: 48px; }
-/* A partner's logo: about the height of two footer lines. At night the black letters turn light and the red flame
-   stays red. */
-.partner-logo img { display: block; width: 122px; height: auto; }
+/* A partner's logo: about the height of two footer lines, its width set per logo in Footer.astro. At night the
+   black letters and lines turn light and the red flame stays red. */
+.partner-logo img { display: block; width: var(--logo-width, 122px); height: auto; }
 @media (prefers-color-scheme: dark) { .partner-logo img { filter: invert(.92) hue-rotate(180deg); } }
 .footer-social { margin: 0; }
 .footer-social a { display: inline-flex; align-items: center; min-height: 48px; }
