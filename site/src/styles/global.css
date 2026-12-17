@@ -1206,6 +1206,9 @@ a.pm-item:hover .pm-name, .place-map-list > li[data-active] .pm-name { text-deco
   font: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); white-space: nowrap; cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
+/* A portrait tablet has room for a group's chips on one row only if they are a little narrower: the Armenian studios
+   left «Կինո» alone on a second row. */
+@media (min-width: 720px) and (max-width: 899px) { .filter-chip { padding: 0 .8rem; } }
 .filter-chip:hover:not([aria-pressed="true"]) { border-color: var(--ink); }
 .filter-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .filter-chip:focus-visible, .filter-reset:focus-visible { outline: 3px solid var(--lichen); outline-offset: 2px; }
