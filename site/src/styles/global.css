@@ -158,6 +158,11 @@
 }
 /* The place name's width differs by language: English full line ≈ 13.44em; Armenian full line ≈ 14.4em,
    «ՓՈՔՐ ԱՅՐՈՒՄ» ≈ 7.1em (wider than «LOST & FOUND»; the earlier «ՊՈԿՐ ԱՅՐՈՒՄ» was a little wider still). */
+/* The smallest phones (under 380px): page titles start from 2.1rem, so a long word such as «Обездомленный» or
+   «երաժշտությունը» keeps to one line instead of leaving its last letter on the next. */
+@media (max-width: 379px) {
+  :root { --text-2xl: clamp(2.1rem, 1.6rem + 3.3vw, 4.5rem); }
+}
 html[lang="en"] { --text-title-line: 7.3cqi; }
 html[lang="hy"] { --text-title: 13.6cqi; --text-title-line: 6.8cqi; }
 /* Wide screens: the lead is one line across the title's width. 2.45cqi fits the longest lead (≈ 39.5em in Site Sans
@@ -384,7 +389,8 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 /* Home: the map follows the object field directly; its own top margin is the gap. */
 .home-map { padding-top: 0; }
 /* A page's title: FOUND, a project, the 404 page. */
-.page-head h1, .project-head h1, .not-found h1 { margin: 0; font-size: var(--text-2xl); letter-spacing: var(--tracking-display); overflow-wrap: anywhere; }
+/* Its lines are balanced, so a title never ends on a short word alone; only a word wider than the screen breaks. */
+.page-head h1, .project-head h1, .not-found h1 { margin: 0; font-size: var(--text-2xl); letter-spacing: var(--tracking-display); overflow-wrap: anywhere; text-wrap: balance; }
 .page-sub { margin: .75rem 0 0; color: var(--muted); font-size: var(--text-md); line-height: var(--leading-snug); }
 
 /* FOUND catalogue */
