@@ -328,9 +328,11 @@ const r1 = (value: number) => Math.round(value * 10) / 10;
       placeTip();
     };
     // The name moves with the drawing inside its frame, and with the page while its frame is partly off the screen.
+    // Elsewhere on the page the scroll leaves it alone; it is placed again as the frame comes back into view.
     let moving = false;
+    let inView = true;
     const follow = () => {
-      if (moving || (tip.hidden && !(hovered ?? selected))) return;
+      if (moving || !inView || (tip.hidden && !(hovered ?? selected))) return;
       moving = true;
       requestAnimationFrame(() => {
         moving = false;
@@ -339,6 +341,10 @@ const r1 = (value: number) => Math.round(value * 10) / 10;
     };
     scroller?.addEventListener('scroll', follow, { passive: true });
     window.addEventListener('scroll', follow, { passive: true });
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      follow();
+    }).observe(figure);
     // Where the drawing swipes inside its frame, move a marker that is outside it, or at its very edge, to its middle.
     const bringIntoFrame = (id: string) => {
       const dot = dotOf(id);
