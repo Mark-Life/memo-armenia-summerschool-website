@@ -864,9 +864,17 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .longread-rail-inner { position: sticky; top: 1rem; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 1.25rem; height: calc(100vh - 2rem); height: calc(100dvh - 2rem); padding: 4px; }
   /* The list scrolls inside its own box; 6px of padding inside it keeps the links' focus rings whole. */
   .longread-rail-inner > nav { min-height: 0; overflow-y: auto; scrollbar-width: thin; margin: -6px; padding: 6px; position: relative; }
-  .longread-rail .toc-list a { min-height: 48px; padding: .55rem 0 .55rem .8rem; border-left: 2px solid var(--line); color: var(--muted); overflow-wrap: break-word; }
+  /* A word longer than the rail is wide breaks rather than run past its edge: the link is a flex box, so only
+     `anywhere` lets its text be narrower than its longest word. */
+  .longread-rail .toc-list a { min-height: 48px; padding: .55rem 0 .55rem .8rem; border-left: 2px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
   .longread-rail .toc-list > li > a { color: var(--ink); }
   .longread-rail .toc-list ol a { padding-left: 1.5rem; font-weight: var(--weight-regular); }
+  /* From 1180px to about 1260px the rail is under 13rem wide. There it stands 2rem from the text instead of 2.5rem
+     and a section's line steps in 1rem, so the longest words, such as «փախստականություն» (154px), still fit whole. */
+  @media (min-width: 1180px) and (max-width: 1259px) {
+    .longread .longread-rail { right: calc(100% + 2rem); width: min(15rem, var(--lr-offset) - 2rem); }
+    .longread-rail .toc-list ol a { padding-left: 1rem; }
+  }
   .longread-rail .toc-list a:hover { color: var(--ink); }
   .longread-rail .toc-list a[aria-current] { color: var(--ink); }
   /* The mark of the section being read: one clay piece of the list's line, 1px tall and stretched by the script
