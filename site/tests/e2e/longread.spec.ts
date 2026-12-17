@@ -624,6 +624,17 @@ test('on a 1280px laptop a voice reaches into the right margin, short of the pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
 });
 
+test('on a wide screen a voice’s words fill its sheet to the right padding', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a desktop width');
+  for (const width of [1280, 1512, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(longread);
+    const sheet = (await page.locator('.longread-body figure.voice').first().boundingBox())!;
+    const quote = (await page.locator('.longread-body figure.voice blockquote').first().boundingBox())!;
+    expect(sheet.x + sheet.width - (quote.x + quote.width)).toBeCloseTo(40, 0);
+  }
+});
+
 test('at the end of the text the share links in the margin dissolve and the contents ride down into their room', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the margin column shows from 960px');
   await page.goto(longread);
