@@ -299,9 +299,21 @@ const r1 = (value: number) => Math.round(value * 10) / 10;
         part.textContent = node.textContent;
         return part;
       }));
-      tip.style.left = `${x}px`;
-      tip.style.top = `${dot!.top - box.top}px`;
-      tip.dataset.side = x > box.width / 2 ? 'left' : 'right';
+      // Beside the dot, on the side with more room, level with it; then moved as little as it takes to stay inside
+      // the part of the frame that is on the screen (a strip pinned to the top, or a drawing half scrolled away):
+      // a name by a marker at the frame's edge would otherwise run out of it.
+      const gap = 0.9 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const side = x > box.width / 2 ? 'left' : 'right';
+      // Measured at the frame's left edge, where its width is not cut short by the room left of an earlier place.
+      tip.style.left = '0px';
+      tip.style.top = '0px';
+      const { width, height } = tip.getBoundingClientRect();
+      const inset = 4;
+      const top = Math.max(0, -box.top) + inset;
+      const bottom = Math.min(box.height, innerHeight - box.top) - inset;
+      const left = Math.min(Math.max(side === 'left' ? x - gap - width : x + gap, inset), box.width - inset - width);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${Math.min(Math.max(y - height / 2, top), Math.max(top, bottom - height))}px`;
     };
     const render = () => {
       const key = `${hovered} ${selected}`;
@@ -315,15 +327,18 @@ const r1 = (value: number) => Math.round(value * 10) / 10;
       }
       placeTip();
     };
+    // The name moves with the drawing inside its frame, and with the page while its frame is partly off the screen.
     let moving = false;
-    scroller?.addEventListener('scroll', () => {
-      if (moving) return;
+    const follow = () => {
+      if (moving || (tip.hidden && !(hovered ?? selected))) return;
       moving = true;
       requestAnimationFrame(() => {
         moving = false;
         placeTip();
       });
-    }, { passive: true });
+    };
+    scroller?.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('scroll', follow, { passive: true });
     // Where the drawing swipes inside its frame, move a marker that is outside it, or at its very edge, to its middle.
     const bringIntoFrame = (id: string) => {
       const dot = dotOf(id);

@@ -1073,9 +1073,8 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   position: absolute; z-index: 2; margin: 0; max-width: min(18rem, 60%);
   padding: .35rem .6rem; border-radius: .4rem; background: var(--ink); color: var(--paper-light);
   font-size: var(--text-sm); font-weight: var(--weight-strong); line-height: var(--leading-snug); pointer-events: none;
-  transform: translate(.9rem, -50%);
 }
-.place-map-tip[data-side="left"] { transform: translate(calc(-100% - .9rem), -50%); }
+/* The script places it beside its marker, inside the part of the frame on the screen (PlaceMap.astro). */
 .place-map-tip[hidden] { display: none; }
 
 .place-map-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-content: start; } /* the column never grows to a long word (zoomed-in phones) */
