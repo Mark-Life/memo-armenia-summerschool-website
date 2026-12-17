@@ -147,7 +147,7 @@
   --leading-caption: 1.45; /* captions and second lines */
   --leading-body: 1.6;     /* facts and short text, a voice's words */
   --leading-read: 1.7;     /* long text */
-  --leading-title: 1.16;      /* the menu on two lines */
+  --leading-title: 1.2;       /* the menu on two lines: the current word's underline clears the accent of Й below it */
   --leading-title-line: 1.02; /* the menu on one line */
 
   --tracking-title: -.045em;
