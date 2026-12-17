@@ -73,6 +73,11 @@
         element.dataset.flow = '';
         element.style.top = '';
         if (pictureOf(element)) pictureOf(element).style.width = '';
+        // The text's layout changes, so every drawing moved on so far gets its own stretch back to try again.
+        for (const moved of body.querySelectorAll('[data-shift], [data-aside]')) {
+          moved.removeAttribute('data-shift');
+          moved.removeAttribute('data-aside');
+        }
         return false;
       };
       // A drawing only adds to the text, so with no room it steps aside instead of opening a gap.
@@ -208,8 +213,9 @@
       for (const element of body.querySelectorAll('[data-flow]')) element.removeAttribute('data-flow');
       for (const element of body.querySelectorAll('[data-aside]')) element.removeAttribute('data-aside');
       for (const element of body.querySelectorAll('[data-shift]')) element.removeAttribute('data-shift');
-      // Each round that fails moves one picture into the text or a drawing one stretch down, so the rounds end.
-      for (let round = 0; round < 80 && !arrange(); round += 1);
+      // Each round that fails moves a drawing one stretch down or a picture into the text for good, which starts
+      // the drawings over; both run out, so the rounds end. The cap is only a safety net.
+      for (let round = 0; round < 1000 && !arrange(); round += 1);
     };
     // The pictures show from here on, whatever happens in place() (global.css).
     const show = () => {

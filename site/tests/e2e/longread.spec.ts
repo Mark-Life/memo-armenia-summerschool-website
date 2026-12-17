@@ -509,7 +509,7 @@ test('from 1180px a drawing with no room beside its text moves down the margin r
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(longread);
   // Far taller than the one line of text between its heading and the sheet, as is the photo after it.
-  const { pictures, column, gaps, covered } = await withPictures(page, [
+  const { pictures, column, sheets, gaps, covered } = await withPictures(page, [
     { before: 'Вымышленный абзац истории', side: 'right', ratio: '3 / 5', drawing: true },
     { before: 'Ещё один вымышленный абзац, который', side: 'right', ratio: '3 / 5' },
   ]);
@@ -517,8 +517,10 @@ test('from 1180px a drawing with no room beside its text moves down the margin r
   expect(drawing.shown).toBe(true);
   expect(drawing.beside).toBe(true);
   expect(drawing.left).toBeGreaterThan(column.right);
-  // Lower than the paragraph it is written before, which has no room beside it.
-  expect(drawing.top).toBeGreaterThan(drawing.next);
+  // Past the sheet that ends its own passage, and in the next stretch with room: beside the second story's
+  // text, which the photo, standing between the paragraphs, makes tall enough.
+  expect(drawing.top).toBeGreaterThan(sheets[0].bottom);
+  expect(drawing.bottom).toBeLessThan(sheets[1].top);
   expect(photo.shown).toBe(true);
   expect(photo.beside).toBe(false);
   expect(gaps).toEqual([]);
