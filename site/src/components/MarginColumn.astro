@@ -12,10 +12,13 @@
 //   it ends level with the text above that block. It never goes above its own section's heading or into the
 //   block that reaches into the margin before it.
 // - With too little room even so, it first closes up to 1.25rem from the blocks above and below, then its
-//   pictures shrink, drawings before photos, down to 60% (the script sets their width). A drawing that still
-//   has no room is left out on this width (data-aside), since standing between the paragraphs would open a gap
-//   in the text (Alex, 2026-12-16); a photo stands between them, as on a tablet, and a note after its
-//   paragraph (data-flow). So does a left picture whose text ends before the picture does.
+//   pictures shrink (the script sets their width): the drawings to 60%, then the photos to 60%, then the
+//   drawings on to 30%. A drawing that still has no room moves down the margin to the next stretch of text
+//   that has room (data-shift counts the stretches), since standing between the paragraphs would open a gap in
+//   the text (Alex, 2026-12-16 and -17).
+//   Only past the end of the text is it left out (data-aside). A photo with no room stands between the
+//   paragraphs, as on a tablet, and a note after its paragraph (data-flow). So does a left picture whose text
+//   ends before the picture does.
 //
 // The script runs once the text is parsed, before the first paint, and again when the text's box changes (a
 // resize, a font arriving). The web fonts change the text's height, and with it the places, so the pictures and
@@ -28,7 +31,9 @@
     const body = document.querySelector('.longread-body');
     if (!body) return;
     const wide = window.matchMedia('(min-width: 1180px)');
-    const smallest = 0.6;
+    // The order pictures shrink in, and how far: a drawing further in the end than a photo, whose subject must
+    // stay legible.
+    const steps = [{ drawing: true, smallest: 0.6 }, { drawing: false, smallest: 0.6 }, { drawing: true, smallest: 0.3 }];
 
     /** Tops for a stack that ends by `limit`: each at its own place or below the one before, then up from the last
         as far as the limit asks. Returns how far the worst entry went above its own lowest top, and which. */
@@ -71,8 +76,8 @@
         return false;
       };
       // A drawing only adds to the text, so with no room it steps aside instead of opening a gap.
-      const toAside = (element) => {
-        element.dataset.aside = '';
+      const toNext = (element) => {
+        element.dataset.shift = String(Number(element.dataset.shift ?? 0) + 1);
         return false;
       };
       const entry = (element, want, low) => {
@@ -93,7 +98,8 @@
       let section = 0;
       let text = null;
       const close = (usual, tight) => {
-        bands.push({ stack, usual, tight });
+        // `start` is where the stretch's margin begins: below the block that closed the one before.
+        bands.push({ stack, usual, tight, start: low });
         [stack, lefts, section, text] = [[], [], 0, null];
       };
       for (const child of body.children) {
@@ -135,6 +141,22 @@
       for (const figure of waiting) stack.push(entry(figure, origin.height, Math.max(low, section)));
       close(origin.height, origin.height);
 
+      // A drawing with no room in its stretch goes to a later one (data-shift), below that one's own pictures.
+      const carried = bands.map(() => []);
+      bands.forEach((band, index) => {
+        band.stack = band.stack.filter((item) => {
+          const shift = Number(item.element.dataset.shift ?? 0);
+          if (!shift) return true;
+          if (index + shift < bands.length) carried[index + shift].push(item);
+          else item.element.dataset.aside = '';
+          return false;
+        });
+      });
+      bands.forEach((band, index) => {
+        for (const item of carried[index]) [item.want, item.low, item.guest] = [band.start, band.start, true];
+        band.stack.push(...carried[index]);
+      });
+
       for (const band of bands) {
         if (!band.stack.length) continue;
         let limit = band.usual;
@@ -148,8 +170,8 @@
           // No room at full size: the pictures from the one that went too high to the end of the stack shrink.
           const chain = band.stack.slice(from);
           let need = over;
-          for (const drawing of [true, false]) {
-            const group = chain.filter((item) => item.drawing === drawing && item.tall > 0);
+          for (const { drawing, smallest } of steps) {
+            const group = chain.filter((item) => item.drawing === drawing && item.tall > 0 && item.fit > smallest);
             const room = group.reduce((sum, item) => sum + item.tall * (item.fit - smallest), 0);
             const less = Math.min(need, room);
             if (less <= 0) continue;
@@ -161,8 +183,11 @@
           }
           if (need > 0.5 || pass > 8) {
             const tallest = (items) => items.reduce((most, item) => (item.height > most.height ? item : most));
+            // A drawing from an earlier stretch moves on first, so it never pushes out a stretch's own drawing.
+            const guests = band.stack.filter((item) => item.guest);
             const drawings = chain.filter((item) => item.drawing);
-            return drawings.length ? toAside(tallest(drawings).element) : toFlow(tallest(chain).element);
+            if (guests.length) return toNext(guests[guests.length - 1].element);
+            return drawings.length ? toNext(tallest(drawings).element) : toFlow(tallest(chain).element);
           }
         }
       }
@@ -182,8 +207,9 @@
       }
       for (const element of body.querySelectorAll('[data-flow]')) element.removeAttribute('data-flow');
       for (const element of body.querySelectorAll('[data-aside]')) element.removeAttribute('data-aside');
-      // Each round that fails moves one picture into the text or out of the margin, so the rounds end.
-      for (let round = 0; round < 40 && !arrange(); round += 1);
+      for (const element of body.querySelectorAll('[data-shift]')) element.removeAttribute('data-shift');
+      // Each round that fails moves one picture into the text or a drawing one stretch down, so the rounds end.
+      for (let round = 0; round < 80 && !arrange(); round += 1);
     };
     // The pictures show from here on, whatever happens in place() (global.css).
     const show = () => {

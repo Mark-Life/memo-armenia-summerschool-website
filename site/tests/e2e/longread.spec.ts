@@ -504,23 +504,27 @@ test('from 1180px a side picture with no room beside its text stands between the
   expect(covered).toEqual([]);
 });
 
-test('from 1180px a drawing with no room beside its text is left out rather than open a gap in it', async ({ page, isMobile }) => {
+test('from 1180px a drawing with no room beside its text moves down the margin rather than open a gap in it', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the margin shows from 1180px');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(longread);
   // Far taller than the one line of text between its heading and the sheet, as is the photo after it.
-  const { pictures, gaps, covered } = await withPictures(page, [
+  const { pictures, column, gaps, covered } = await withPictures(page, [
     { before: 'Вымышленный абзац истории', side: 'right', ratio: '3 / 5', drawing: true },
     { before: 'Ещё один вымышленный абзац, который', side: 'right', ratio: '3 / 5' },
   ]);
   const [drawing, photo] = pictures;
-  expect(drawing.shown).toBe(false);
+  expect(drawing.shown).toBe(true);
+  expect(drawing.beside).toBe(true);
+  expect(drawing.left).toBeGreaterThan(column.right);
+  // Lower than the paragraph it is written before, which has no room beside it.
+  expect(drawing.top).toBeGreaterThan(drawing.next);
   expect(photo.shown).toBe(true);
   expect(photo.beside).toBe(false);
   expect(gaps).toEqual([]);
   expect(covered).toEqual([]);
 
-  // Narrower the drawing is back, small between the paragraphs.
+  // Narrower the drawing stands between the paragraphs, small, where it is written.
   await page.setViewportSize({ width: 900, height: 900 });
   await expect(page.locator('.longread-body [data-test][data-illustration]')).toBeVisible();
 });

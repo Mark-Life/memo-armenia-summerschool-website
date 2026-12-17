@@ -692,8 +692,9 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
    paragraph's top, below any picture already there, and higher when it would otherwise run past the next block
    that reaches into the margin, so that it ends above that block. With too little room even so, the script makes
    the picture smaller. A picture it marks data-flow has no room at all, in the margin or, for a left one, beside
-   its text: it stands between the paragraphs, as on a tablet. A drawing with no room (data-aside) is left out
-   instead, since it would open a gap in the text.
+   its text: it stands between the paragraphs, as on a tablet. A drawing with no room moves down the margin to
+   the next text with room instead, since it would open a gap in the text; past the end of the text it is left
+   out (data-aside).
    The margin column is part of the text's box: the box is wider than the text by a picture's width (up to 300px)
    and the 2.5rem between picture and text, and everything in it but a voice, a story block and a picture keeps
    out of that part. On the box itself 100% is the text column, so the page's margin is (100cqw - 100%) / 2. On
