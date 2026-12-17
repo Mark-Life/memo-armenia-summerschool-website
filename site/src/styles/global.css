@@ -509,6 +509,10 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 .project-related-all { margin: .4rem 0 0; }
 .project-related-all a { display: inline-flex; align-items: center; min-height: 48px; }
 .project-related-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(9rem, 14vw, 12rem)), 1fr)); gap: 1.5rem; margin-top: clamp(1.25rem, 3vw, 2rem); }
+/* Where one tile would stand alone on the last row, fewer in a row, each as wide as in the full row (Project.astro). */
+@media (min-width: 720px) {
+  .project-related-list[data-balanced] { grid-template-columns: repeat(var(--balanced), calc((100% - (var(--columns) - 1) * 1.5rem) / var(--columns))); }
+}
 @media (max-width: 719px) {
   .project-related-list {
     grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(42%, 12rem); gap: 1rem;

@@ -272,6 +272,27 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
             </li>
           ))}
         </ul>
+        <script is:inline>
+          // No tile alone on the last row (Alex, 2026-12-18), as in the longread's story blocks: where the row of
+          // tiles would leave one, the rows hold fewer, as evenly as they can (seven in six columns go four and three,
+          // five in four go three and two), each tile as wide as before. Phones show one row that scrolls.
+          (() => {
+            const list = document.currentScript.previousElementSibling;
+            const wide = window.matchMedia('(min-width: 720px)');
+            const balance = () => {
+              const count = list.children.length;
+              list.removeAttribute('data-balanced');
+              if (!wide.matches) return;
+              const columns = getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length;
+              if (count <= columns || count % columns !== 1) return;
+              list.style.setProperty('--columns', String(columns));
+              list.style.setProperty('--balanced', String(Math.ceil(count / Math.ceil(count / columns))));
+              list.setAttribute('data-balanced', '');
+            };
+            balance();
+            if (window.ResizeObserver) new ResizeObserver(balance).observe(list.parentElement);
+          })();
+        </script>
       </section>
     )}
   </article>
