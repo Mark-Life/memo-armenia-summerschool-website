@@ -1,7 +1,7 @@
 ---
 // A project page: its title across the page, then the piece itself (its main photo or video) on the left beside who
 // made it, from what and its object (Alex, 2026-12-08); its story with «where is it» beside it (films, zines and
-// projects without a place have none); the process photos in one row.
+// projects without a place have none); the process photos in rows below, whole.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Photo from '../components/Photo.astro';
@@ -12,6 +12,7 @@ import LangText from '../components/LangText.astro';
 import Pending from '../components/Pending.astro';
 import PlaceMap from '../components/PlaceMap.astro';
 import ProjectTile from '../components/ProjectTile.astro';
+import JustifiedRows from '../components/JustifiedRows.astro';
 import Prose from '../components/Prose.astro';
 import YouTube from '../components/YouTube.astro';
 import { getLocalSite, getLongreadStructure, getObjects, getProjects, href, localizeObject, localizeProject, objectAnchor, objectsOfProject, preview, projectObjectStatus, studioHref, type ObjectEntry, type Project } from '../lib/content.ts';
@@ -71,18 +72,19 @@ const main = video?.type === 'youtube' ? undefined : film ? undefined : images[0
 const hasMedia = video?.type === 'youtube' || Boolean(main) || preview;
 const process = main ? images.slice(1) : images;
 // Without «where» the right of the texts is empty, so the photos stand there instead of in a row below (Alex,
-// 2026-12-17). The script below sets them in justified rows: each row's photos share one height and fill the column,
+// 2026-12-17). JustifiedRows sets them in justified rows: each row's photos share one height and fill the column,
 // and the rows are chosen so the photos end as close as they can to where the texts end (on a phone, rows of a
 // comfortable height). Without scripts they stand in two columns at their own proportions, one for one or two photos.
 const besideTexts = !where && process.length > 0;
 const sideColumns = process.length > 2 ? 2 : 1;
 // A photo may take the whole column: from 900px the page's width (less the gutters) after the texts' min(40rem, 55%)
 // and the gap of clamp(2rem, 6vw, 7rem) (global.css, .project-row); below it the page's width.
+// JustifiedRows then gives each photo the width it is shown at.
 const sideSizes = '(min-width: 900px) calc(100vw - 2 * clamp(1rem, 4vw, 4rem) - min(40rem, 55vw) - clamp(2rem, 6vw, 7rem)), 92vw';
-const processColumns = Math.min(6, Math.max(3, process.length));
-// From 700px the process photos share the page's width (less a gutter of clamp(1rem, 4vw, 4rem) on each side) in
-// processColumns columns with gaps of clamp(.75rem, 2vw, 1.25rem) (global.css, .process-row); below it two columns.
-const processSizes = `(min-width: 700px) calc((100vw - 2 * clamp(1rem, 4vw, 4rem) - ${processColumns - 1} * clamp(.75rem, 2vw, 1.25rem)) / ${processColumns}), 45vw`;
+// The process photos below the texts stand whole in rows of one height (JustifiedRows sets each one's width and the
+// file it asks for). Until then, and without scripts, each is as wide as its height in the CSS, clamp(9rem, 22vw,
+// 20rem) (global.css, .process-row), times its proportions, and never wider than the page.
+const processSizes = (src: ImageMetadata) => `min(calc(clamp(9rem, 22vw, 20rem) * ${(src.width / src.height).toFixed(3)}), 92vw)`;
 const day = `daynight-${data.id}`;
 // «Back» returns to LOST, FOUND or ПОКР АЙРУМ, whichever the visitor came from (see the script below); FOUND without
 // script.
@@ -218,7 +220,7 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
       {besideTexts && (
         <section class="project-side" aria-labelledby="process">
           <h2 id="process" class="visually-hidden">{ui.processPhotos}</h2>
-          <ul class="side-photos" style={`--columns: ${sideColumns}`}>
+          <ul class="side-photos" data-justify="beside" style={`--columns: ${sideColumns}`}>
             {process.map((photo) => (
               <li>
                 <a class="zoomable" href={photo.large} aria-describedby="lightbox-hint">
@@ -227,68 +229,7 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
               </li>
             ))}
           </ul>
-          <script is:inline>
-            (() => {
-              const list = document.currentScript.previousElementSibling;
-              const texts = list.closest('.project-story')?.querySelector('.project-texts');
-              const wide = window.matchMedia('(min-width: 900px)');
-              const items = [...list.children].map((item) => {
-                const img = item.querySelector('img');
-                return { item, img, ratio: Number(img.getAttribute('width')) / Number(img.getAttribute('height')) || 1.5 };
-              });
-              // Every way to cut the photos, in their order, into rows of at most four: 2^(n-1) cuts, few for a page.
-              if (items.length > 14) return;
-              let last = '';
-              const lay = () => {
-                list.classList.add('justified');
-                // The exact width, less half a pixel: clientWidth rounds, and a row a hair too wide would wrap.
-                const width = list.getBoundingClientRect().width - 0.5;
-                const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-                const target = wide.matches && texts ? texts.getBoundingClientRect().height : 0;
-                // On a phone or tablet the photos follow the texts: rows near a comfortable height.
-                const ideal = Math.min(300, Math.max(150, width * 0.42));
-                const key = `${width}|${Math.round(target)}|${gap}`;
-                if (key === last) return;
-                last = key;
-                const n = items.length;
-                let best = null;
-                for (let mask = 0; mask < 1 << (n - 1); mask += 1) {
-                  const rows = [];
-                  let start = 0;
-                  for (let index = 1; index <= n; index += 1) {
-                    if (index === n || mask & (1 << (index - 1))) {
-                      rows.push(items.slice(start, index));
-                      start = index;
-                    }
-                  }
-                  if (rows.some((row) => row.length > 4)) continue;
-                  const heights = rows.map((row) => (width - gap * (row.length - 1)) / row.reduce((sum, { ratio }) => sum + ratio, 0));
-                  const total = heights.reduce((sum, height) => sum + height, 0) + gap * (rows.length - 1);
-                  // Too small to see, or one photo taller than the column is wide: allowed, but last resorts.
-                  const odd = heights.reduce((sum, height) => sum + Math.max(0, 110 - height) * 20 + Math.max(0, height - width * 1.05) * 2, 0);
-                  const near = heights.reduce((sum, height) => sum + Math.abs(height - ideal), 0);
-                  const cost = (target ? Math.abs(total - target) + near * 0.3 : near) + odd;
-                  if (!best || cost < best.cost) best = { cost, rows, heights };
-                }
-                best.rows.forEach((row, index) => {
-                  const height = best.heights[index];
-                  for (const { item, img, ratio } of row) {
-                    // Rounded down, so a row never overflows the column and wraps early.
-                    item.style.width = `${Math.floor(height * ratio * 100) / 100}px`;
-                    img.style.height = `${Math.floor(height * 100) / 100}px`;
-                  }
-                });
-              };
-              lay();
-              if (window.ResizeObserver) {
-                const observer = new ResizeObserver(lay);
-                observer.observe(list);
-                if (texts) observer.observe(texts);
-              }
-              window.addEventListener('resize', lay);
-              document.fonts?.addEventListener('loadingdone', lay);
-            })();
-          </script>
+          <JustifiedRows />
         </section>
       )}
       {where && (
@@ -306,15 +247,16 @@ const backTo = { lost: { href: href('', lang), label: ui.allObjects }, place: { 
     {process.length > 0 && !besideTexts && (
       <section class="project-process" aria-labelledby="process">
         <h2 id="process" class="visually-hidden">{ui.processPhotos}</h2>
-        <ul class="process-row" style={`--columns: ${processColumns}`}>
+        <ul class="process-row" data-justify="row">
           {process.map((photo) => (
             <li>
               <a class="zoomable" href={photo.large} aria-describedby="lightbox-hint">
-                <Photo src={photo.src} alt={photo.alt} widths={[320, 480, 640]} sizes={processSizes} />
+                <Photo src={photo.src} alt={photo.alt} widths={[320, 480, 640, 960, 1280, 1600]} sizes={processSizes(photo.src)} />
               </a>
             </li>
           ))}
         </ul>
+        <JustifiedRows />
       </section>
     )}
 
