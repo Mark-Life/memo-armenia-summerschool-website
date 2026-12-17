@@ -502,7 +502,7 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 .side-photos a { display: block; cursor: zoom-in; }
 .side-photos img { display: block; width: 100%; height: auto; border-radius: .4rem; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
 .side-photos a:hover img { transform: scale(1.02); }
-/* With scripts (Project.astro): justified rows, each photo's width and height set by the script. */
+/* With scripts (JustifiedRows.astro): justified rows, each photo's width and height set by the script. */
 .side-photos.justified { columns: auto; display: flex; flex-wrap: wrap; gap: clamp(.75rem, 2vw, 1.25rem); }
 .side-photos.justified li { margin: 0; flex: 0 0 auto; }
 .side-photos.justified img { object-fit: cover; }
