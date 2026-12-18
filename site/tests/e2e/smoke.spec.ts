@@ -55,11 +55,33 @@ test('the grain stays put when the page grows, so Chrome counts no layout shift 
   expect(shift).toBe(0);
 });
 
-test('unknown routes get the 404 page', async ({ page }) => {
-  const response = await page.goto(`${base}no-such-page/`);
-  expect(response?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText('Страница не найдена');
-  await expectNoHorizontalScroll(page);
+test('unknown routes get the 404 page in the language of the address', async ({ page }) => {
+  const cases = [
+    ['no-such-page/', 'ru', 'Страница не найдена', base],
+    ['en/missing/', 'en', 'Page not found', `${base}en/`],
+    ['hy/missing/', 'hy', 'Էջը չի գտնվել', `${base}hy/`],
+  ] as const;
+  for (const [path, lang, title, home] of cases) {
+    const response = await page.goto(`${base}${path}`);
+    expect(response?.status(), path).toBe(404);
+    await expect(page.locator('html'), path).toHaveAttribute('lang', lang);
+    await expect(page.locator('h1'), path).toHaveText(title);
+    await expect(page.locator('.title-menu a').first(), path).toHaveAttribute('href', home);
+    await expect(page.locator('.lang-switch a[aria-current]'), path).toHaveAttribute('hreflang', lang);
+    await expectNoHorizontalScroll(page);
+  }
+});
+
+test('the 404 page stays Russian without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(`${base}en/missing/`);
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveText('Страница не найдена');
+  } finally {
+    await context.close();
+  }
 });
 
 test('the object field places every object as a separate link that resolves', async ({ page, request }) => {

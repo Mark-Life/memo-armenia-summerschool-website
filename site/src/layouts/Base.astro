@@ -108,6 +108,7 @@ const readingFonts = [...new Set([serifLatin, { ru: serifCyrillic, en: serifLati
         <a href={href(path, code)} hreflang={code} lang={code} aria-current={code === lang ? 'true' : undefined}>{langLabels[code]}</a>
       ))}
     </nav>
+    <slot name="after" />
   </body>
 </html>
 

@@ -1,14 +1,56 @@
 ---
 import Base from '../layouts/Base.astro';
-import { href, getSite } from '../lib/content.ts';
-import { ui } from '../lib/ui.ts';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { href, getLocalSite } from '../lib/content.ts';
+import { langLabels, langs, uiFor } from '../lib/ui.ts';
 
-const site = await getSite();
+const localized = await Promise.all(langs.map(async (lang) => ({ lang, ui: uiFor(lang), site: await getLocalSite(lang) })));
+const ru = localized.find(({ lang }) => lang === 'ru')!;
+const translated = localized.filter(({ lang }) => lang !== 'ru');
 ---
-<Base title={ui.notFoundTitle}>
+<Base title={ru.ui.notFoundTitle}>
   <div class="page-shell not-found">
-    <h1>{ui.notFoundTitle}</h1>
-    <p>{ui.notFoundText}</p>
-    <p class="not-found-links"><a href={href('')}>{site.menu.lost}</a> <a href={href('found/')}>{site.menu.found}</a></p>
+    <h1>{ru.ui.notFoundTitle}</h1>
+    <p>{ru.ui.notFoundText}</p>
+    <p class="not-found-links"><a href={href('')}>{ru.site.menu.lost}</a> <a href={href('found/')}>{ru.site.menu.found}</a></p>
   </div>
+  <Fragment slot="after">
+    {translated.map(({ lang, ui, site }) => (
+      <template
+        data-not-found-lang={lang}
+        data-title={`${ui.notFoundTitle} — ${site.title}`}
+        data-description={site.home.lead ?? site.title}
+      >
+        <Header site={site} lang={lang} sectionIndex={true} />
+        <div class="page-shell not-found">
+          <h1>{ui.notFoundTitle}</h1>
+          <p>{ui.notFoundText}</p>
+          <p class="not-found-links"><a href={href('', lang)}>{site.menu.lost}</a> <a href={href('found/', lang)}>{site.menu.found}</a></p>
+        </div>
+        <Footer site={site} lang={lang} />
+        <nav class="lang-switch" aria-label={ui.language} data-autohide="down">
+          {langs.map((code) => (
+            <a href={href('', code)} hreflang={code} lang={code} aria-current={code === lang ? 'true' : undefined}>{langLabels[code]}</a>
+          ))}
+        </nav>
+      </template>
+    ))}
+    <script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
+      const path = location.pathname;
+      const lang = path.startsWith(`${base}en/`) ? 'en' : path.startsWith(`${base}hy/`) ? 'hy' : 'ru';
+      const template = document.querySelector(`template[data-not-found-lang="${lang}"]`);
+      if (template) {
+        const part = (selector) => template.content.querySelector(selector).cloneNode(true);
+        document.querySelector('.site-header').replaceWith(part('.site-header'));
+        document.querySelector('main').replaceChildren(part('.not-found'));
+        document.querySelector('.site-footer').replaceWith(part('.site-footer'));
+        document.querySelector('.lang-switch').replaceWith(part('.lang-switch'));
+        document.documentElement.lang = lang;
+        document.title = template.dataset.title;
+        const description = document.querySelector('meta[name="description"]');
+        if (description) description.content = template.dataset.description;
+      }
+    </script>
+  </Fragment>
 </Base>
