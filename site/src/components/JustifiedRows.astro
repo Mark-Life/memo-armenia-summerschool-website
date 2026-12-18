@@ -94,11 +94,6 @@
       });
     };
     lay();
-    if (window.ResizeObserver) {
-      const observer = new ResizeObserver(lay);
-      observer.observe(list);
-      if (texts) observer.observe(texts);
-    }
     window.addEventListener('resize', lay);
     document.fonts?.addEventListener('loadingdone', lay);
   })();

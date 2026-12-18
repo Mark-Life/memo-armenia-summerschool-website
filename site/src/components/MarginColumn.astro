@@ -20,8 +20,8 @@
 //   paragraphs, as on a tablet, and a note after its paragraph (data-flow). So does a left picture whose text
 //   ends before the picture does.
 //
-// The script runs once the text is parsed, before the first paint, and again when the text's box changes (a
-// resize, a font arriving). The web fonts change the text's height, and with it the places, so the pictures and
+// The script runs once the text is parsed, before the first paint, and again when the window is resized or a
+// font arrives. The web fonts change the text's height, and with it the places, so the pictures and
 // notes stay hidden until the fonts are in (data-placed) and then show in their final places: nothing in the
 // margin moves while the page loads. Without scripts the pictures float in the margin and a block beside one is
 // narrower.
@@ -233,7 +233,6 @@
       if (document.fonts?.status === 'loading') document.fonts.ready.then(show);
       else body.dataset.placed = '';
     }
-    if (window.ResizeObserver) new ResizeObserver(place).observe(body);
     window.addEventListener('resize', place);
     document.fonts?.addEventListener('loadingdone', place);
   })();
