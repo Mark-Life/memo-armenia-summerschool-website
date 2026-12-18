@@ -12,6 +12,7 @@ import Footer from '../components/Footer.astro';
 import { absoluteUrl, getLocalSite, href, pageLocation, preview } from '../lib/content.ts';
 import { langLabels, langs, uiFor } from '../lib/ui.ts';
 import '../styles/global.css';
+import { OBJECT_MORPH, PHOTO_MORPH, SOURCE_KEY } from '../lib/view-transition.ts';
 
 type Section = 'lost' | 'found' | 'place';
 
@@ -94,6 +95,42 @@ const readingFonts = [...new Set([serifLatin, { ru: serifCyrillic, en: serifLati
     {longText && readingFonts.map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
     <style is:inline set:html={fontFaces}></style>
     <script is:inline set:html={`document.documentElement.classList.add('js');`}></script>
+    <script is:inline define:vars={{ OBJECT_MORPH, PHOTO_MORPH, SOURCE_KEY }}>
+      // Incoming half of the cross-page morph (lib/view-transition.ts). Inline in the head, so it is registered
+      // before pagereveal fires.
+      (() => {
+        let target = null;
+        let name = '';
+        const clear = () => {
+          if (target && target.style.viewTransitionName === name) target.style.viewTransitionName = '';
+          target = null;
+        };
+        addEventListener('pageshow', (event) => { if (event.persisted) clear(); });
+        addEventListener('pagereveal', (event) => {
+          let source = null;
+          try {
+            const raw = sessionStorage.getItem(SOURCE_KEY);
+            sessionStorage.removeItem(SOURCE_KEY);
+            source = raw ? JSON.parse(raw) : null;
+          } catch {
+            // Storage may be unavailable; the page still changes without a morph.
+          }
+          const transition = event.viewTransition;
+          if (!transition || !source) return;
+          if (source.name === OBJECT_MORPH) {
+            const links = [...document.querySelectorAll('.project-object-link')];
+            const link = (source.objectId && links.find((item) => item.hash === '#object-' + source.objectId)) || links[0];
+            target = link ? link.querySelector('img') : null;
+          } else if (source.name === PHOTO_MORPH) {
+            target = document.querySelector('.project-main-media img');
+          }
+          if (!target) return;
+          name = source.name;
+          target.style.viewTransitionName = name;
+          transition.finished.then(clear, clear);
+        });
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">{ui.skipToContent}</a>
@@ -112,6 +149,10 @@ const readingFonts = [...new Set([serifLatin, { ru: serifCyrillic, en: serifLati
 </html>
 
 <script>
+  import { bindViewTransitions } from '../lib/view-transition.ts';
+
+  bindViewTransitions();
+
   // Floating bars (the language switch) hide while scrolling down.
   const bars = document.querySelectorAll<HTMLElement>('[data-autohide]');
   if (bars.length) {
