@@ -1,18 +1,25 @@
 ---
 // Astro's <Image format="webp"> with an AVIF <source> in front of it (src/lib/images.ts). The <picture> is
-// `display: contents`, so the <img> keeps its place in the layout and every `… img` rule still applies.
+// `display: contents`, so the <img> keeps its place in the layout and every `… img` rule still applies; with a
+// blurred preview it becomes the backdrop while the file loads, and the <img> fades in over it.
 import type { LocalImageProps } from 'astro:assets';
-import type { UnresolvedImageTransform } from 'astro';
+import type { ImageMetadata, UnresolvedImageTransform } from 'astro';
 import type { HTMLAttributes } from 'astro/types';
+import { blurDataUri } from '../lib/blur.ts';
 import { webpAndAvif } from '../lib/images.ts';
 
-type Props = Omit<LocalImageProps, 'format' | 'quality'>;
+type Props = Omit<LocalImageProps, 'format' | 'quality'> & {
+  /** A tiny inline blurred preview behind the photo while it loads. */
+  placeholder?: boolean;
+};
 
+const { placeholder = false } = Astro.props;
 const { webp, avif } = await webpAndAvif(Astro.props as UnresolvedImageTransform);
 const additional: HTMLAttributes<'img'> = webp.srcSet.values.length > 0 ? { srcset: webp.srcSet.attribute } : {};
 const { class: className, ...attributes } = { ...additional, ...webp.attributes };
+const blur = placeholder ? await blurDataUri((Astro.props.src as ImageMetadata & { fsPath?: string }).fsPath) : undefined;
 ---
-<picture>
+<picture class={blur ? 'photo-blur' : undefined} style={blur ? `background-image:url(${blur})` : undefined}>
   <source type="image/avif" srcset={avif.srcSet.values.length > 0 ? avif.srcSet.attribute : avif.src} sizes={Astro.props.sizes} />
   <img src={webp.src} {...attributes} class={className} />
 </picture>

@@ -94,6 +94,18 @@ const readingFonts = [...new Set([serifLatin, { ru: serifCyrillic, en: serifLati
     {longText && readingFonts.map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
     <style is:inline set:html={fontFaces}></style>
     <script is:inline set:html={`document.documentElement.classList.add('js');`}></script>
+    <script is:inline>
+      (() => {
+        const mark = (img) => {
+          if (img instanceof HTMLImageElement && img.parentElement?.classList.contains('photo-blur')) img.dataset.loaded = '';
+        };
+        document.addEventListener('load', (event) => mark(event.target), true);
+        document.addEventListener('error', (event) => mark(event.target), true);
+        document.addEventListener('DOMContentLoaded', () => {
+          for (const img of document.querySelectorAll('picture.photo-blur > img')) if (img.complete) img.dataset.loaded = '';
+        });
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">{ui.skipToContent}</a>

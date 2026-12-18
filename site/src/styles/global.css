@@ -192,6 +192,11 @@ a { color: inherit; text-underline-offset: .2em; }
 img { max-width: 100%; height: auto; }
 /* <picture> only offers AVIF before WebP (Photo.astro); the <img> inside lays out as if it stood alone. */
 picture { display: contents; }
+/* A photo's tiny blurred preview stands behind it while the file loads, then the photo fades in over it. */
+picture.photo-blur { display: block; background-size: cover; background-position: center; border-radius: .4rem; }
+html.js picture.photo-blur img { opacity: 0; }
+html.js picture.photo-blur img[data-loaded] { opacity: 1; animation: photo-in .35s ease; }
+@keyframes photo-in { from { opacity: 0; } to { opacity: 1; } }
 h1, h2, h3 { line-height: var(--leading-tight); letter-spacing: var(--tracking-heading); font-weight: var(--weight-strong); }
 /* Bold in a text (**…**) is the scale's strong weight, not the browser's bolder. */
 strong, b { font-weight: var(--weight-strong); }
@@ -405,6 +410,7 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 .catalogue-photo { position: relative; padding: 0; overflow: hidden; }
 /* A cover leaves out 5% at each edge: photos of framed work show the frame, and photos of places a rail or a wire
    along the edge (Alex, 2026-12-10). The longread's row of covers is cut the same way. */
+.catalogue-photo picture.photo-blur { position: absolute; inset: 0; border-radius: 0; }
 .catalogue-photo img { position: absolute; inset: 0; object-fit: cover; filter: var(--dim-photos); transform: scale(1.11); }
 .catalogue-tile:hover .catalogue-photo img, .catalogue-tile:focus-visible .catalogue-photo img { transform: scale(1.14); }
 .project-circle { display: block; width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--circle-uncertain); box-shadow: var(--shadow-circle); }
@@ -1007,6 +1013,7 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
   html.js .object-field[data-ready="false"] { animation-duration: 3s !important; }
   /* Its new height at once: a frame of the old one let scroll anchoring carry a linked object off the screen. */
   .object-field { transition: none !important; }
+  html.js picture.photo-blur img[data-loaded] { animation: none; }
   /* Their new size at once: the script that places the margin's pictures measures them right after it sizes them
      (MarginColumn.astro), and a transition, however short, would show it the old one. */
   .longread-body .media-figure, .longread-body .media-figure :is(img, .photo-slot-frame), .margin-note { transition: none !important; }
