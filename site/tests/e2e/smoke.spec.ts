@@ -19,6 +19,32 @@ test('every page stays off search engines, in a public build too', async ({ page
   }
 });
 
+test('every page has an absolute canonical address and language links with x-default', async ({ page }) => {
+  for (const path of [base, `${base}found/`, `${base}found/primer-proekta-1/`, `${base}en/found/`, `${base}pokr-ayrum/`]) {
+    await page.goto(path);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical, path).toMatch(/^https:\/\/[^/]+\/memo-armenia-summerschool-website\//);
+    expect(new URL(canonical!).pathname, path).toBe(path);
+    for (const lang of ['en', 'ru', 'hy', 'x-default']) {
+      const href = await page.locator(`link[rel="alternate"][hreflang="${lang}"]`).getAttribute('href');
+      expect(href, `${path} ${lang}`).toMatch(/^https:\/\//);
+    }
+    const russian = await page.locator('link[rel="alternate"][hreflang="ru"]').getAttribute('href');
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]'), path).toHaveAttribute('href', russian!);
+  }
+});
+
+test('the sitemap lists the site pages in every language', async ({ request }) => {
+  const response = await request.get(`${base}sitemap.xml`);
+  expect(response.status()).toBe(200);
+  const xml = await response.text();
+  expect(xml).toContain('http://www.sitemaps.org/schemas/sitemap/0.9');
+  for (const path of ['', 'found/', 'pokr-ayrum/', 'en/found/', 'hy/found/']) {
+    expect(xml).toContain(`<loc>https://murlexander.github.io/memo-armenia-summerschool-website/${path}</loc>`);
+  }
+  expect(xml).not.toContain('404');
+});
+
 test('every route renders under the base path without horizontal scroll', async ({ page }) => {
   const routes: Array<[string, string | null]> = [
     [base, 'LOST'],
