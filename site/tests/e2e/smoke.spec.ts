@@ -365,7 +365,8 @@ test('a browser without AVIF fetches only WebP', async ({ browser, baseURL }) =>
       if (disableAvif) await (await context.newCDPSession(page)).send('Emulation.setDisabledImageTypes', { imageTypes: ['avif'] });
       const fetched = new Set<string>();
       page.on('request', (request) => {
-        const match = new URL(request.url()).pathname.match(/\/_astro\/.*\.(avif|webp)$/);
+        // The grain is one WebP tile, not a content photo offered in two formats.
+        const match = new URL(request.url()).pathname.match(/\/_astro\/(?!grain\.).*\.(avif|webp)$/);
         if (match) fetched.add(match[1]);
       });
       await page.goto(base);
