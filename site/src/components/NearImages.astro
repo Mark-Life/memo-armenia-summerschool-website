@@ -3,6 +3,7 @@
 // 400px of the screen. A browser's own lazy loading starts 1250–2500px ahead, which on a phone fetches several screens
 // of pictures before the visitor has scrolled at all. A card marked data-near="no" keeps its image out of the layout
 // (global.css), so the browser does not fetch it; without JavaScript the mark does nothing and lazy loading applies.
+// The first four tiles of FOUND carry no mark: the page's first picture loads with the HTML, the first eagerly at high priority.
 ---
 <script>
   const observer = new IntersectionObserver((entries) => {

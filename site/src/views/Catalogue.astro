@@ -15,6 +15,7 @@ const ui = uiFor(lang);
 const site = await getLocalSite(lang);
 const projects = await getProjects();
 const objects = await getObjects();
+const eagerTiles = 4;
 const tiles = projects
   .map((project) => {
     const { owned, claimed } = objectsOfProject(objects, project.data.id);
@@ -35,9 +36,9 @@ const tiles = projects
       <>
       <CatalogueFilters projects={tiles.map(({ project }) => project)} lang={lang} />
       <ul class="catalogue">
-        {tiles.map(({ project, status, cutout }) => (
-          <li data-project-id={project.data.id} data-studio={project.data.studio} data-medium={project.data.medium.join(' ')} data-shift={project.data.shift} data-near="no">
-            <ProjectTile lang={lang} project={project} status={status} cutout={cutout} />
+        {tiles.map(({ project, status, cutout }, index) => (
+          <li data-project-id={project.data.id} data-studio={project.data.studio} data-medium={project.data.medium.join(' ')} data-shift={project.data.shift} data-near={index < eagerTiles ? undefined : 'no'}>
+            <ProjectTile lang={lang} project={project} status={status} cutout={cutout} eager={index < eagerTiles} priority={index === 0} />
           </li>
         ))}
       </ul>

@@ -17,9 +17,13 @@ interface Props {
   /** The project's object when it is settled. */
   cutout?: MuseumObject;
   sizes?: string;
+  eager?: boolean;
+  priority?: boolean;
 }
 
-const { lang, project, status, cutout, sizes = catalogueSizes } = Astro.props;
+const { lang, project, status, cutout, sizes = catalogueSizes, eager = false, priority = false } = Astro.props;
+const loading = eager || priority ? 'eager' : 'lazy';
+const fetchpriority = priority ? 'high' : undefined;
 const ui = uiFor(lang);
 const text = await localizeProject(project, lang);
 const { media, studio } = project.data;
@@ -36,11 +40,11 @@ const square = squares.at(-1);
 <a class="catalogue-tile" href={projectHref(project.data.slug, lang)}>
   {photo ? (
     <span class="catalogue-image catalogue-photo">
-      <Photo src={photo} alt="" width={square} height={square} fit="cover" widths={squares} sizes={sizes} loading="lazy" />
+      <Photo src={photo} alt="" width={square} height={square} fit="cover" widths={squares} sizes={sizes} loading={loading} fetchpriority={fetchpriority} />
     </span>
   ) : cutout ? (
     <span class="catalogue-image">
-      <Photo src={cutout.data.image} alt="" widths={[240, 480]} sizes={sizes} loading="lazy" />
+      <Photo src={cutout.data.image} alt="" widths={[240, 480]} sizes={sizes} loading={loading} fetchpriority={fetchpriority} />
     </span>
   ) : filmWithoutPoster ? (
     <span class="catalogue-image">
