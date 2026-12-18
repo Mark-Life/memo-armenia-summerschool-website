@@ -7,6 +7,7 @@ import test from 'node:test';
 
 const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '');
 const css = withoutComments(readFileSync(new URL('../styles/global.css', import.meta.url), 'utf8'));
+const fontFaces = readFileSync(new URL('../styles/fonts.css', import.meta.url), 'utf8');
 const components = readdirSync(new URL('../', import.meta.url), { recursive: true }).map(String).filter((name) => name.endsWith('.astro'))
   .map((file) => {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -72,11 +73,12 @@ test('every type token is defined once in the type block and used by a rule', ()
   assert.deepEqual(unknown, [], 'type tokens a rule uses but the type block does not define');
 });
 
-test('the two families are assembled in Base.astro, and the reading serif is fetched early only for long text', () => {
+test('the two families are assembled in fonts.css, and the reading serif is fetched early only for long text', () => {
   const layout = components.find(({ file }) => file === 'layouts/Base.astro')!.source;
+  assert.ok(layout.includes("import '../styles/fonts.css';"), 'Base.astro imports fonts.css');
   for (const family of ['Site Sans', 'Site Serif']) {
     assert.ok(css.includes(`"${family}"`), `${family} in the type block`);
-    assert.ok(layout.includes(`'${family}'`), `${family} in Base.astro`);
+    assert.ok(fontFaces.includes(`"${family}"`), `${family} in fonts.css`);
   }
   const preloads = [...layout.matchAll(/^.*<link rel="preload"[^>]*as="font".*$/gm)].map(([line]) => line.trim());
   assert.equal(preloads.length, 2);
