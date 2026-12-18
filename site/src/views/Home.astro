@@ -34,21 +34,6 @@ const { home } = site;
     {/* The keywords show as rails (components/keywords/Rails.astro). */}
     {home.keywords && home.keywords.length > 1 && <Rails />}
     <p class="field-instruction" id="field-instruction"><span class="field-instruction-arrow" aria-hidden="true">↓</span>{ui.chooseObject}</p>
-    {home.keywords && home.keywords.length > 1 && (
-      <script is:inline>
-        // A new order of keywords on every visit. The list stays for screen readers; on screen the rails show the
-        // words. With reduced motion the list simply wraps.
-        for (const list of document.querySelectorAll('.home-keywords[data-shuffle]')) {
-          const items = [...list.children];
-          for (let i = items.length - 1; i > 0; i -= 1) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [items[i], items[j]] = [items[j], items[i]];
-          }
-          list.replaceChildren(...items.flatMap((item, i) => (i ? [' ', item] : [item])));
-          window.keywordRails(list, items);
-        }
-      </script>
-    )}
   </section>
   <ObjectField objects={objects} label={ui.objects} describedBy="field-instruction" anchorPrefix={objectAnchor('')} projectWord={ui.project} />
   {/* The map of places under the field; the page shell also gives the footer its usual space above. */}

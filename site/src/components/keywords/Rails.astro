@@ -50,20 +50,8 @@
   .kw-rails-hint circle { fill: currentColor; stroke: none; }
 </style>
 
-<script is:inline>
-  /** Called by Home.astro with the shuffled list. True when the rails took the keywords over from the list. If the
-      rails fail, the stage goes and the list stays, wrapping as with reduced motion; the error still reaches the console. */
-  window.keywordRails = (list, items) => {
-    try {
-      return rails(list, items);
-    } catch (error) {
-      if (list.nextElementSibling?.classList.contains('kw-stage')) list.nextElementSibling.remove();
-      list.classList.remove('visually-hidden');
-      console.error(error);
-      return false;
-    }
-  };
-  const rails = (list, items) => {
+<script>
+  const rails = (list: HTMLElement, items: Element[]) => {
     // Reduced motion: no rails, the list simply wraps.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
 
@@ -72,27 +60,27 @@
     stage.setAttribute('aria-hidden', 'true');
     list.after(stage);
 
-    const element = (tag, className, text) => {
+    const element = (tag: string, className: string, text?: string): HTMLElement => {
       const node = document.createElement(tag);
       node.className = className;
       if (text !== undefined) node.textContent = text;
       return node;
     };
     /** Runs now, and again when the stage's width changes or a font arrives. Never for a change of height alone. */
-    const onWidth = (build) => {
+    const onWidth = (build: (width: number) => void) => {
       let last = -1;
-      const check = (force) => {
+      const check = (force?: boolean) => {
         const width = Math.round(stage.getBoundingClientRect().width);
         if (!width || (width === last && force !== true)) return;
         last = width;
         build(width);
       };
       check();
-      if (window.ResizeObserver) new ResizeObserver(() => check()).observe(stage.parentElement);
+      if (window.ResizeObserver) new ResizeObserver(() => check()).observe(stage.parentElement!);
       document.fonts?.addEventListener('loadingdone', () => check(true));
     };
     /** Runs now and once a frame while the page scrolls (only where the browser has no scroll timeline). */
-    const onScroll = (update) => {
+    const onScroll = (update: (y: number) => void) => {
       let queued = false;
       const tick = () => {
         queued = false;
@@ -111,10 +99,10 @@
     const timeline = window.CSS?.supports?.('animation-timeline: scroll()') === true;
     if (timeline) stage.setAttribute('data-scroll-timeline', '');
     /** One direction for every row. The small difference in speed keeps the rows from moving as one slab. */
-    const speedOf = (row) => 0.26 + 0.04 * (row % 3);
+    const speedOf = (row: number) => 0.26 + 0.04 * (row % 3);
     /** How far the page scrolls from top to bottom, which is the scroll timeline's length. */
     const scrollLength = () => Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
-    let tracks = [];
+    let tracks: HTMLElement[] = [];
     let dragged = 0;
     let shown = 0; // how far the demonstration has moved the rows
     let scrolled = window.scrollY;
@@ -125,7 +113,7 @@
     const ruler = element('span', 'kw-rails-ruler');
     ruler.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;visibility:hidden';
     ruler.append(element('span', '', sequence), element('span', '', sequence));
-    const loopNow = () => ruler.lastChild.getBoundingClientRect().left - ruler.firstChild.getBoundingClientRect().left;
+    const loopNow = () => ruler.lastElementChild!.getBoundingClientRect().left - ruler.firstElementChild!.getBoundingClientRect().left;
     const place = () => {
       if (!tracks.length) return;
       const loop = loopNow();
@@ -142,7 +130,7 @@
     hint.innerHTML = '<svg viewBox="0 0 72 12" aria-hidden="true" focusable="false"><path d="M8 1.5 2.5 6 8 10.5M2.5 6h67M64 1.5 69.5 6 64 10.5"/><circle cx="36" cy="6" r="4"/></svg>';
     // Everything that waits for the moment to play it: gone once it has played or is not needed.
     const waits = new AbortController();
-    let watch = null;
+    let watch: IntersectionObserver | null = null;
     let frame = 0;
     let waiting = 0;
     let settling = 0;
@@ -180,9 +168,9 @@
       stopDemo();
       remember();
     };
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
     /** Plays beside a point on the screen (the resting pointer), or to the right of the middle of the rows. */
-    const playDemo = (pointerX, pointerY) => {
+    const playDemo = (pointerX?: number, pointerY?: number) => {
       if (hinted || frame || !tracks.length || from !== null) return; // never under a finger that is holding the rows
       remember();
       const box = stage.getBoundingClientRect();
@@ -200,7 +188,7 @@
       hint.style.top = `${y.toFixed(1)}px`;
       const [press, drag, letGo] = [260, 800, 360];
       const began = performance.now();
-      const step = (now) => {
+      const step = (now: number) => {
         const t = now - began;
         const pressing = Math.min(1, t / press);
         const dragging = ease(Math.min(1, Math.max(0, (t - press) / drag)));
@@ -223,8 +211,8 @@
     const whileWaiting = { passive: true, signal: waits.signal };
     if (!hinted && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       // A mouse or a trackpad: the first time the pointer comes to rest over the rows.
-      let over = []; // where the pointer is, while it is over the rows
-      const rest = (event) => {
+      let over: [] | [number, number] = []; // where the pointer is, while it is over the rows
+      const rest = (event: PointerEvent) => {
         if (hinted) return;
         window.clearTimeout(waiting);
         if (event.pointerType !== 'mouse') return;
@@ -267,7 +255,7 @@
       }, whileWaiting);
       for (const type of ['touchend', 'touchcancel']) {
         window.addEventListener(type, (event) => {
-          touching = event.touches.length > 0;
+          touching = (event as TouchEvent).touches.length > 0;
           wait();
         }, whileWaiting);
       }
@@ -278,14 +266,14 @@
     // 2200 px. A screen too short for more (a phone held sideways, a laptop zoomed in) keeps two, where more would
     // push the instruction under the floating language switch.
     const short = window.matchMedia('(max-height: 559px)');
-    const rowsFor = (width) => {
+    const rowsFor = (width: number) => {
       if (short.matches) return 2;
       if (width < 560) return window.screen.height >= 800 ? 7 : 6; // the screen, not the window a browser's bars shrink
       if (width < 1600) return 5;
       return width < 2200 ? 4 : 3;
     };
     let stageWidth = 0;
-    const build = (width) => {
+    const build = (width: number) => {
       stageWidth = width;
       const probe = element('span', 'kw-rail', sequence);
       probe.style.cssText = 'position:absolute;visibility:hidden';
@@ -300,7 +288,7 @@
       const run = timeline ? speedOf(2) * scrollLength() : 0;
       const copies = Math.ceil((width + run) / loop) + 1;
       tracks = [];
-      const rows = [];
+      const rows: HTMLElement[] = [];
       for (let row = 0; row < count; row += 1) {
         const line = element('div', 'kw-rail');
         // One text for all the copies: a font that arrives later then only widens or narrows the row's words, and no
@@ -323,7 +311,7 @@
       const copies = Math.ceil((stageWidth + speedOf(2) * length) / loop) + 1;
       if (loop > 0) {
         for (const track of tracks) {
-          const text = track.firstChild;
+          const text = track.firstChild as Text;
           const more = copies - text.length / sequence.length;
           if (more > 0) text.appendData(sequence.repeat(more));
         }
@@ -339,7 +327,7 @@
     });
 
     if (!timeline) {
-      onScroll((y) => {
+      onScroll((y: number) => {
         scrolled = y;
         place();
       });
@@ -348,14 +336,14 @@
     // A finger that lets go of the rows while moving them throws them: they coast on at that speed and slow to a stop,
     // as a scrolled list does. A mouse moves them only while its button is down.
     let fling = 0;
-    let samples = []; // the finger's last positions: [time, x]
+    let samples: [number, number][] = []; // the finger's last positions: [time, x]
     const stopFling = () => {
       window.cancelAnimationFrame(fling);
       fling = 0;
     };
-    const throwRows = (velocity) => {
+    const throwRows = (velocity: number) => {
       let last = performance.now();
-      const step = (now) => {
+      const step = (now: number) => {
         const dt = Math.min(64, now - last);
         last = now;
         dragged += velocity * dt;
@@ -367,7 +355,7 @@
     };
 
     // Dragging sideways moves every row with the pointer; up and down still scrolls the page.
-    let from = null;
+    let from: number | null = null;
     let travelled = 0;
     stage.addEventListener('pointerdown', (event) => {
       if (event.button) return;
@@ -419,4 +407,23 @@
     list.classList.add('visually-hidden');
     return true;
   };
+
+  // A new order of keywords on every visit. The list stays for screen readers; on screen the rails show the
+  // words. With reduced motion the list simply wraps. If the rails fail, the stage goes and the list stays,
+  // wrapping as with reduced motion; the error still reaches the console.
+  for (const list of document.querySelectorAll<HTMLElement>('.home-keywords[data-shuffle]')) {
+    const items = [...list.children];
+    for (let i = items.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    list.replaceChildren(...items.flatMap((item, i) => (i ? [' ', item] : [item])));
+    try {
+      rails(list, items);
+    } catch (error) {
+      if (list.nextElementSibling?.classList.contains('kw-stage')) list.nextElementSibling.remove();
+      list.classList.remove('visually-hidden');
+      console.error(error);
+    }
+  }
 </script>
