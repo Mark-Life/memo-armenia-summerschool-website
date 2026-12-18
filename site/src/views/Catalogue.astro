@@ -4,6 +4,7 @@ import CatalogueFilters from '../components/CatalogueFilters.astro';
 import NearImages from '../components/NearImages.astro';
 import ProjectTile from '../components/ProjectTile.astro';
 import { getLocalSite, getObjects, getProjects, objectsOfProject, preview, projectObjectStatus } from '../lib/content.ts';
+import { foundDescription } from '../lib/meta-description.ts';
 import { uiFor, type Lang } from '../lib/ui.ts';
 
 interface Props {
@@ -15,6 +16,7 @@ const ui = uiFor(lang);
 const site = await getLocalSite(lang);
 const projects = await getProjects();
 const objects = await getObjects();
+const description = foundDescription(site.footer.text, site.title);
 const tiles = projects
   .map((project) => {
     const { owned, claimed } = objectsOfProject(objects, project.data.id);
@@ -25,7 +27,7 @@ const tiles = projects
   // Outside the preview, projects without objects are never listed (check-content fails published ones).
   .filter((tile) => tile.cutout || preview);
 ---
-<Base title={site.menu.found} section="found">
+<Base title={site.menu.found} section="found" description={description}>
   <div class="page-shell">
     <header class="page-head">
       {/* The underlined header word already names the section; the heading stays for screen readers. */}
