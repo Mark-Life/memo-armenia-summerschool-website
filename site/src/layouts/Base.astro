@@ -108,6 +108,11 @@ const readingFonts = [...new Set([serifLatin, { ru: serifCyrillic, en: serifLati
         <a href={href(path, code)} hreflang={code} lang={code} aria-current={code === lang ? 'true' : undefined}>{langLabels[code]}</a>
       ))}
     </nav>
+    <script is:inline>
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        for (const link of document.querySelectorAll('a[href]')) link.setAttribute('data-astro-prefetch', 'viewport');
+      }
+    </script>
   </body>
 </html>
 

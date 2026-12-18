@@ -17,6 +17,7 @@ export default defineConfig({
   // The longread's quotations become blocks of their own (src/lib/voices.ts). MDX takes the same processor.
   markdown: { processor: satteri({ hastPlugins: [voices] }) },
   integrations: [mdx()],
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   devToolbar: { enabled: false },
   vite: {
     server: {
