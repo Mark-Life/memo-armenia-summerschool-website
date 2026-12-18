@@ -950,7 +950,7 @@ html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .share-icon { display: block; }
 .share-status { flex-basis: 100%; margin: 0; color: var(--muted); font-size: var(--text-sm); }
 .share-status:empty { display: none; }
-.share-copy { display: inline-grid; place-items: center; }
+.share-copy { display: inline-grid; align-items: center; justify-items: start; }
 .share-copy > span { grid-area: 1 / 1; }
 .share-copy-done, .share-copy[data-copied] .share-copy-label { visibility: hidden; }
 .share-copy[data-copied] .share-copy-done { visibility: visible; }
