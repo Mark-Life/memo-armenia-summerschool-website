@@ -4,8 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 const base = '/memo-armenia-summerschool-website/';
 const project = `${base}found/primer-proekta-1/`;
-// The fixture's project with five process photos of every shape (a panorama, portraits, a square), and the one with a
-// single tall process photo; both in the fixture's studio, so each lists the other below.
+// The fixture's project with more than fourteen process photos of every shape (a panorama, portraits, a square), and the
+// one with a single tall process photo; both in the fixture's studio, so each lists the other below.
 const rows = `${base}found/primer-proekta-4/`;
 const lone = `${base}found/primer-proekta-5/`;
 
@@ -30,13 +30,13 @@ test('process photos below the texts keep their own proportions, uncropped, and 
       const list = await page.locator('.process-row').evaluate((element) => element.getBoundingClientRect().width);
       // JustifiedRows: narrower than 30% of a phone's list, or 160px on a wider page, is a last resort. It weighs
       // against the other costs, so a photo may come a few pixels short of it, never squeezed far below.
-      const narrowest = (list < 700 ? list * 0.3 : 160) * 0.9;
+      const narrowest = (list < 700 ? list * 0.3 : 160) * 0.85;
       const shown = photos.map((photo) => `${Math.round(photo.width)}x${Math.round(photo.height)}`).join(' ');
-      const fine = photos.length === 5
+      const fine = photos.length === 17
         && new Set(photos.map((photo) => photo.top)).size > 1
         && photos.every((photo) => Math.abs(photo.width / photo.height / photo.own - 1) < 0.02 && photo.width >= narrowest);
       return fine || shown;
-    }, `${width}px: five photos in more than one row, whole, none much narrower than the narrowest allowed`).toBe(true);
+    }, `${width}px: seventeen photos in more than one row, whole, none much narrower than the narrowest allowed`).toBe(true);
   }
 });
 

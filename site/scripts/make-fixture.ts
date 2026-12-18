@@ -47,6 +47,11 @@ const objects: ObjectSpec[] = [
     width: 800, height: 800,
     svg: '<path d="M200 160 L560 120 L680 420 L420 700 L150 520 Z" fill="#4f7a5a" opacity=".85"/><path d="M260 210 L500 180 L540 300" stroke="#b9d6be" stroke-width="16" fill="none" stroke-linecap="round"/>',
   },
+  {
+    id: 'o9008', projectId: 'p906', label: 'Глиняная чашка', alt: 'Вымышленный пример: маленькая глиняная чашка с ручкой',
+    width: 900, height: 800,
+    svg: '<path d="M180 260 L640 260 C640 520 560 640 410 640 C260 640 180 520 180 260Z" fill="#a65e45"/><path d="M640 320 C760 320 760 500 620 500" stroke="#a65e45" stroke-width="46" fill="none"/><ellipse cx="410" cy="260" rx="230" ry="54" fill="#c98265"/>',
+  },
 ];
 
 async function alphaBounds(png: Buffer) {
@@ -114,9 +119,29 @@ const photos: Array<[string, Buffer]> = [
   ['projects/p904/media/04.jpg', photo('#5e6b52', '#a98048', 'Пример фото 8')],
   ['projects/p904/media/05.jpg', photo('#a98048', '#6b7971', 'Фото 9', 1000, 1000)],
   ['projects/p904/media/06.jpg', photo('#26231f', '#4d7592', 'Фото 10', 900, 1350)],
+  // Enough process photos that the justified rows must lay out more than 14 of them.
+  ['projects/p904/media/07.jpg', photo('#6b7971', '#eee7db', 'Фото 13', 1200, 800)],
+  ['projects/p904/media/08.jpg', photo('#a98048', '#26231f', 'Фото 14', 800, 1200)],
+  ['projects/p904/media/09.jpg', photo('#4d7592', '#a65e45', 'Фото 15', 1000, 1000)],
+  ['projects/p904/media/10.jpg', photo('#a65e45', '#5e6b52', 'Фото 16', 1200, 800)],
+  ['projects/p904/media/11.jpg', photo('#5e6b52', '#a98048', 'Фото 17', 900, 1350)],
+  ['projects/p904/media/12.jpg', photo('#26231f', '#eee7db', 'Фото 18', 2400, 800)],
+  ['projects/p904/media/13.jpg', photo('#7762a0', '#4d7592', 'Фото 19', 1200, 800)],
+  ['projects/p904/media/14.jpg', photo('#eee7db', '#a65e45', 'Фото 20', 800, 1200)],
+  ['projects/p904/media/15.jpg', photo('#a98048', '#5e6b52', 'Фото 21', 1000, 1000)],
+  ['projects/p904/media/16.jpg', photo('#4d7592', '#eee7db', 'Фото 22', 1200, 800)],
+  ['projects/p904/media/17.jpg', photo('#5e6b52', '#26231f', 'Фото 23', 900, 1350)],
+  ['projects/p904/media/18.jpg', photo('#a65e45', '#7762a0', 'Фото 24', 1200, 800)],
   // One tall process photo: on a phone it stands alone, no taller than most of the screen.
   ['projects/p905/media/01.jpg', photo('#7762a0', '#a98048', 'Пример фото 11')],
   ['projects/p905/media/02.jpg', photo('#5e6b52', '#eee7db', 'Фото 12', 600, 1400)],
+  // A project without a place on the map: its photos stand beside the texts, more than 14 of them.
+  ...Array.from({ length: 17 }, (_, index) => {
+    const hues = ['#6b7971', '#a65e45', '#4d7592', '#5e6b52', '#a98048', '#7762a0', '#26231f', '#eee7db'];
+    const sizes: Array<[number, number]> = [[1200, 800], [2400, 800], [800, 1200], [1000, 1000], [900, 1350], [1200, 800]];
+    const [width, height] = sizes[index % sizes.length];
+    return [`projects/p906/media/${String(index + 1).padStart(2, '0')}.jpg`, photo(hues[index % hues.length], hues[(index + 3) % hues.length], `Фото ${index + 25}`, width, height)] as [string, Buffer];
+  }),
   ['pages/pokr-ayrum/media/figure-01.jpg', photo('#4d7592', '#a98048', 'Пример иллюстрации')],
 ];
 for (const [relative, svg] of photos) {

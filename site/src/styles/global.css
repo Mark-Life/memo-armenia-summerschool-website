@@ -485,9 +485,8 @@ html.js .object-field[data-ready="false"] { animation: field-hold 3s; }
 .project-main-media:empty { display: none; }
 .project-process { margin-top: clamp(3rem, 8vw, 5.5rem); }
 /* The process photos below the texts: whole, each at its own proportions (Alex, 2026-12-10), in rows of one height.
-   JustifiedRows.astro fits the rows to the page's width. Without it (no scripts, or more photos than it lays out) each
-   photo keeps one height where the page has room and shrinks whole where it hasn't, so a panorama on a phone is
-   narrower and lower rather than cut. */
+   JustifiedRows.astro fits the rows to the page's width. Without scripts each photo keeps one height where the page
+   has room and shrinks whole where it hasn't, so a panorama on a phone is narrower and lower rather than cut. */
 .process-row { display: flex; flex-wrap: wrap; gap: clamp(.75rem, 2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
 .process-row li { flex: 0 0 auto; max-width: 100%; }
 .process-row a { display: block; cursor: zoom-in; }

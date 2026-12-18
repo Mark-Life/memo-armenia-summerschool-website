@@ -1,0 +1,9 @@
+id: o9008
+projectId: p906
+published: true
+label: "Глиняная чашка"
+alt: "Вымышленный пример: маленькая глиняная чашка с ручкой"
+width: 900
+height: 800
+bounds: { x: 0.2, y: 0.258, width: 0.634, height: 0.543 }
+autoCutout: false
