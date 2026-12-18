@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 
 const base = '/memo-armenia-summerschool-website/';
 
@@ -30,7 +30,7 @@ test('every route renders under the base path without horizontal scroll', async 
 
   for (const [path, current] of routes) {
     const response = await page.goto(path);
-    expect(response?.status(), path).toBe(200);
+    expect([200, 304], path).toContain(response?.status());
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.title-menu a')).toHaveCount(3);
     if (current) await expect(page.locator('.title-menu a[aria-current]')).toHaveText(current);
@@ -357,7 +357,8 @@ test('every processed image offers AVIF first, with WebP at the same widths as t
   }
 });
 
-test('a browser without AVIF fetches only WebP', async ({ browser, baseURL }) => {
+test('a browser without AVIF fetches only WebP', async ({ browser, baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright can turn off AVIF only through CDP, in Chromium');
   const formats = async (disableAvif: boolean) => {
     const context = await browser.newContext({ baseURL });
     try {
@@ -481,42 +482,50 @@ test('home keywords: the rails replace the list on screen and keep it for screen
   expect(errors).toEqual([]);
 });
 
-test('home keywords: rails are the only display, with no switch and no other option behind the address', async ({ page }) => {
+test('home keywords: rails are the only display, with no switch and no other option behind the address', async ({ page, browserName }) => {
   await page.goto(`${base}?keywords=overheard-2`);
   await expect(page.locator('.kw-stage')).toHaveCount(1);
   await expect(page.locator('.kw-stage.kw-rails')).toBeVisible();
   await expect(page.locator('.kw-switch')).toHaveCount(0);
-  // The keyboard goes from the skip link straight to the menu.
-  await page.keyboard.press('Tab');
+  // The keyboard goes from the skip link straight to the menu. Safari on macOS keeps links out of Tab unless Option is held.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  await page.keyboard.press(tab);
   await expect(page.locator('.skip-link')).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(page.locator('.title-menu a').first()).toBeFocused();
 });
 
 // Two families (global.css, Base.astro): the sans names and labels, the serif sets long reading text.
-const fontFiles = async (page: Page, path: string): Promise<string[]> => {
-  const files: string[] = [];
-  page.on('requestfinished', (request) => {
-    if (request.resourceType() === 'font') files.push(new URL(request.url()).pathname.split('/').pop()!);
-  });
-  await page.goto(path);
-  await page.evaluate(() => document.fonts.ready);
-  page.removeAllListeners('requestfinished');
-  return files;
+const pageFonts = async (browser: Browser, baseURL: string | undefined, path: string) => {
+  // A fresh context each time, so a font the browser cached from an earlier page is still counted for this one.
+  const context = await browser.newContext({ baseURL });
+  try {
+    const page = await context.newPage();
+    const files: string[] = [];
+    page.on('requestfinished', (request) => {
+      if (request.resourceType() === 'font') files.push(new URL(request.url()).pathname.split('/').pop()!);
+    });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+    return { files, preloads };
+  } finally {
+    await context.close();
+  }
 };
 
-test('the reading serif loads only on pages with long text', async ({ page }) => {
+test('the reading serif loads only on pages with long text', async ({ page, browser, baseURL }) => {
   for (const path of [base, `${base}found/`, `${base}hy/`]) {
-    const files = await fontFiles(page, path);
+    const { files, preloads } = await pageFonts(browser, baseURL, path);
     expect(files.some((file) => file.startsWith('noto-sans')), `${path}: ${files.join(' ')}`).toBe(true);
     expect(files.filter((file) => file.startsWith('noto-serif')), path).toEqual([]);
-    await expect(page.locator('link[rel="preload"][as="font"]'), path).toHaveCount(1);
+    expect(preloads, path).toHaveLength(1);
   }
   for (const path of [`${base}pokr-ayrum/`, (await projectPaths(page))[0]]) {
-    const files = await fontFiles(page, path);
+    const { files, preloads } = await pageFonts(browser, baseURL, path);
     expect(files.filter((file) => file.startsWith('noto-serif-cyrillic')), `${path}: ${files.join(' ')}`).toHaveLength(1);
-    await expect(page.locator('link[rel="preload"][as="font"][href*="noto-serif-cyrillic"]'), path).toHaveCount(1);
-    await expect(page.locator('link[rel="preload"][as="font"][href*="noto-serif-latin-wght"]'), path).toHaveCount(1);
+    expect(preloads.filter((href) => href.includes('noto-serif-cyrillic')), path).toHaveLength(1);
+    expect(preloads.filter((href) => href.includes('noto-serif-latin-wght')), path).toHaveLength(1);
   }
 });
 
@@ -685,14 +694,26 @@ test('home keywords: a finger that swipes the rails throws them, and they coast 
   const box = (await stage.boundingBox())!;
   const [x, y] = [Math.round(box.x + box.width * 0.8), Math.round(box.y + box.height / 2)];
   const start = await railPositions(page);
-  const touch = await page.context().newCDPSession(page);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  // The finger lifts right after its last move: one that rests first (over a tenth of a second) throws nothing.
-  for (let step = 1; step <= 6; step += 1) {
-    if (step > 1) await page.waitForTimeout(16);
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - step * 25, y }] });
-  }
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  // Send the finger as pointer events with fixed timestamps, so a slow test machine cannot turn the swipe into a rest.
+  await page.evaluate(async ([x, y]) => {
+    const stage = document.querySelector('.kw-stage.kw-rails')!;
+    const fire = (type: string, clientX: number, timeStamp: number, buttons: number) => {
+      const event = new PointerEvent(type, {
+        bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX, clientY: y, button: 0, buttons,
+      });
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+      stage.dispatchEvent(event);
+    };
+    let time = 1000;
+    fire('pointerdown', x, time, 1);
+    // The finger lifts right after its last move: one that rests first (over a tenth of a second) throws nothing.
+    for (let step = 1; step <= 6; step += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      time += 16;
+      fire('pointermove', x - step * 25, time, 1);
+    }
+    fire('pointerup', x - 150, time + 10, 0);
+  }, [x, y]);
   const lifted = railShift(start, await railPositions(page));
   // The rows went with the finger, all together, and keep going the same way after it lifts.
   expect(lifted[0]).toBeGreaterThan(100);
@@ -842,41 +863,49 @@ test('home keywords: on a touch screen, the drag hint plays once the rails have 
   test.skip(!isMobile, 'needs a touch screen');
   await withManyKeywords(page);
   await recordListenerSignals(page);
-  await page.goto(base);
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
   const stage = page.locator('.kw-stage.kw-rails');
   const hint = railsHint(page);
   await expect(stage.locator('.kw-rail-track').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   const start = await railPositions(page);
   // Not while the visitor reads the title.
-  await page.waitForTimeout(1000);
+  await page.clock.runFor(1000);
   expect(await hint.opacity()).toBe(0);
   expect(await hint.remembered()).toBeNull();
   // Nor under a finger held still on the page, however long: the wait starts again when it lifts.
-  const lead = (await page.locator('.home-lead').boundingBox())!;
-  const finger = [{ x: Math.round(lead.x + lead.width / 2), y: Math.round(lead.y + lead.height / 2) }];
-  const touch = await page.context().newCDPSession(page);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger });
-  await page.waitForTimeout(3000);
+  const sendTouch = (type: 'touchstart' | 'touchend') => page.evaluate((type) => {
+    const event = new Event(type);
+    Object.defineProperty(event, 'touches', { value: type === 'touchend' ? [] : [{}] });
+    window.dispatchEvent(event);
+  }, type);
+  await sendTouch('touchstart');
+  await page.clock.runFor(3000);
   expect(await hint.opacity()).toBe(0);
   expect(await hint.remembered()).toBeNull();
   expect((await listening(page)).left).toBeGreaterThan(0);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForTimeout(1200);
+  await sendTouch('touchend');
+  await page.clock.runFor(1200);
   expect(await hint.opacity()).toBe(0);
-  await expect.poll(hint.opacity, { timeout: 5000 }).toBeGreaterThan(0.6);
+  await page.clock.runFor(1300);
+  expect(await hint.opacity()).toBeGreaterThan(0.6);
   expect(await hint.remembered()).toBe('1');
   // Between two rows, over no letter; and nothing waits for another moment to show it.
   await expectMarkBetweenRows(hint);
   expect((await listening(page)).left).toBe(0);
-  await expect.poll(hint.opacity, { timeout: 4000 }).toBe(0);
+  await page.clock.runFor(1500);
+  expect(await hint.opacity()).toBe(0);
   const shown = railShift(start, await railPositions(page));
   for (const shift of shown) expect(shift).toBeGreaterThan(40);
   expect(new Set(shown.map((shift) => Math.round(shift))).size).toBe(1);
 
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(stage.locator('.kw-rail-track').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   const again = await railPositions(page);
-  await page.waitForTimeout(3200);
+  await page.clock.runFor(3200);
   expect(await hint.opacity()).toBe(0);
   expect((await railPositions(page)).x).toEqual(again.x);
 });

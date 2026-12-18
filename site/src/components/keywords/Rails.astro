@@ -90,6 +90,7 @@
       check();
       if (window.ResizeObserver) new ResizeObserver(() => check()).observe(stage.parentElement);
       document.fonts?.addEventListener('loadingdone', () => check(true));
+      document.fonts?.ready.then(() => check(true));
     };
     /** Runs now and once a frame while the page scrolls (only where the browser has no scroll timeline). */
     const onScroll = (update) => {

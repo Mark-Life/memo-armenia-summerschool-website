@@ -190,8 +190,8 @@ test('the ways on lead to the objects and the projects, each over its pictures; 
   expect(await page.locator('.longread-end').evaluate((end) => end.nextElementSibling?.className)).toBe('ways-on');
 });
 
-test('the share row links to each network with this page’s address and copies the link', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('the share row links to each network with this page’s address and copies the link', async ({ page, context, browserName }) => {
+  await context.grantPermissions(browserName === 'webkit' ? ['clipboard-read'] : ['clipboard-read', 'clipboard-write']);
   await page.goto(`${longread}#map`);
   const row = page.locator('.longread-end .share-row');
   await expect(row).toHaveAccessibleName('Поделиться');
@@ -222,9 +222,9 @@ test('when the clipboard refuses, the share row shows the address to copy by han
   await expect(row.getByRole('status')).toHaveText('Скопировать не получилось. Ссылка:');
 });
 
-test('Instagram gets the link by the share menu or the clipboard, never a share page', async ({ browser, baseURL }) => {
+test('Instagram gets the link by the share menu or the clipboard, never a share page', async ({ browser, baseURL, browserName }) => {
   // Without a share menu: the link is copied, the visitor is told to paste it, and Instagram opens in a new tab.
-  const plain = await browser.newContext({ baseURL, permissions: ['clipboard-read', 'clipboard-write'] });
+  const plain = await browser.newContext({ baseURL, permissions: browserName === 'webkit' ? ['clipboard-read'] : ['clipboard-read', 'clipboard-write'] });
   try {
     await plain.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'share', { value: undefined, configurable: true }); });
     await plain.route(/instagram\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<p>stub</p>' }));

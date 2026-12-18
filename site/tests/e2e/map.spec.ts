@@ -67,7 +67,7 @@ test('a marker of one project opens its page: a mouse at once, a finger on its s
   for (const other of await map.locator('.pm-marker:not([data-direct])').all()) expect(await other.getAttribute('href')).toMatch(/^#place-/);
   const id = await marker.getAttribute('data-place');
   await marker.scrollIntoViewIfNeeded();
-  if (testInfo.project.name === 'mobile-360') {
+  if (testInfo.project.use.isMobile) {
     const tap = () => marker.locator('.pm-dot').evaluate((dot) => {
       const box = dot.getBoundingClientRect();
       dot.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, detail: 1, pointerType: 'touch' }));
@@ -96,7 +96,7 @@ test('a finger tap near a dot selects it; a mouse picks the marker under the poi
   const lone = dots.filter(inView).find((dot) => dots.every((other) => other === dot || Math.hypot(other.x - dot.x, other.y - dot.y) > 60));
   test.skip(!lone, 'every dot has a close neighbour in this content');
   const row = map.locator(`#place-${lone!.id}`);
-  if (testInfo.project.name === 'mobile-360') {
+  if (testInfo.project.use.isMobile) {
     // Just past the dot's own hit circle, so only the nearest-dot rule (24px) can select it.
     const offset = lone!.reach + 3;
     test.skip(offset > 22, 'the hit circle already reaches the nearest-dot distance');
@@ -113,7 +113,7 @@ test('a finger tap near a dot selects it; a mouse picks the marker under the poi
 });
 
 test('on a phone the map stays at the top of the screen while the list scrolls, and rows and markers find each other', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'mobile-360', 'only phones pin the map');
+  test.skip(!testInfo.project.use.isMobile, 'only phones pin the map');
   await page.goto(`${base}pokr-ayrum/`);
   const map = page.locator('#map');
   const figure = map.locator('.place-map-figure');

@@ -39,7 +39,7 @@ From `site/` (Node 22.23 or later): `npm ci`, then
 
 - `npm run dev` for the dev server, at `/memo-armenia-summerschool-website/`;
 - `npm run validate` to check content, run unit tests, type-check and build into `site/dist/`;
-- `npm run test:e2e` for the Playwright smoke tests against that build (`npx playwright install chromium` once).
+- `npm run test:e2e` for the Playwright smoke tests against that build, in Chromium at laptop and phone widths and in WebKit on an iPhone (`npx playwright install chromium webkit` once).
 
 By default the site builds from the fictional fixture in `site/src/content/`. To build from another content directory, set `SITE_CONTENT_DIR` to its absolute path.
 

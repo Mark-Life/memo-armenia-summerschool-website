@@ -13,6 +13,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile-360', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true } },
+    { name: 'iphone-webkit', use: { ...devices['iPhone 14'] } },
   ],
   webServer: {
     command: `npx astro preview --ignore-lock --host 127.0.0.1 --port ${port}`,

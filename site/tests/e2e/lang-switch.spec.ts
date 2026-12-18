@@ -43,7 +43,7 @@ test('the language switch clears reading content and returns on scroll up and at
   await expect(switcher).toHaveCSS('opacity', '1');
 });
 
-test('tabbing into the hidden switch reveals every link immediately and keeps focus visible while scrolling', async ({ page }) => {
+test('tabbing into the hidden switch reveals every link immediately and keeps focus visible while scrolling', async ({ page, browserName }) => {
   const end = await openProject(page);
   const switcher = page.locator('.lang-switch');
   const links = switcher.locator('a');
@@ -51,8 +51,10 @@ test('tabbing into the hidden switch reveals every link immediately and keeps fo
   await page.locator('.site-footer a').last().evaluate((link: HTMLElement) => link.focus({ preventScroll: true }));
   await scrollTo(page, Math.floor(end / 2));
   await expect(switcher).toHaveCSS('opacity', '0');
+  // Safari on macOS keeps links out of Tab unless Option is held.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   for (const link of await links.all()) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(link).toBeFocused();
     await expect(switcher).toHaveCSS('opacity', '1');
     await expect(switcher).toHaveCSS('transition-duration', '0s');
