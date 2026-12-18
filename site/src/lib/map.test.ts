@@ -60,7 +60,7 @@ test('a public map leaves out the places of projects it does not show', () => {
   const map = readFixture();
   // p903 unpublished: its own place goes, the place it shares keeps only p902; notes and the camp stay.
   const shown = shownPlaces(map.places, (id) => id !== 'p903');
-  assert.deepEqual(shown.map((place) => place.id), ['pl901', 'pl902', 'pl903', 'pl905', 'pl906']);
+  assert.deepEqual(shown.map((place) => place.id), ['pl901', 'pl902', 'pl903', 'pl907', 'pl908', 'pl905', 'pl906']);
   assert.deepEqual(shown.find((place) => place.id === 'pl903')?.projectIds, ['p902']);
   assert.deepEqual(map.places.find((place) => place.id === 'pl903')?.projectIds, ['p902', 'p903'], 'the content stays as it is');
   // With no project shown, no project place is left; a project place not yet matched to a project goes too.
@@ -68,7 +68,7 @@ test('a public map leaves out the places of projects it does not show', () => {
   assert.deepEqual(shownPlaces([{ kind: 'project' as const, projectIds: [] }], () => true), []);
   // Numbers run on without a gap where a place was left out.
   const { places } = layoutPlaces({ ...map, places: shown }, 12);
-  assert.deepEqual(places.slice(1).map((place) => place.number), [1, 2, 3, 4]);
+  assert.deepEqual(places.slice(1).map((place) => place.number), [1, 2, 3, 4, 5, 6]);
 });
 
 test('a project frame fits its places and stays within the extent', () => {

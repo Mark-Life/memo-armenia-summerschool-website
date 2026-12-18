@@ -1,44 +1,73 @@
 // What the visual audit of 2026-12-18 found and fixed: photos shown whole, rows without a lone tile, titles without a
 // stranded letter, labels and captions that stay on the screen, and maps that keep a readable scale.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const base = '/memo-armenia-summerschool-website/';
 const project = `${base}found/primer-proekta-1/`;
+// The fixture's project with five process photos of every shape (a panorama, portraits, a square), and the one with a
+// single tall process photo; both in the fixture's studio, so each lists the other below.
+const rows = `${base}found/primer-proekta-4/`;
+const lone = `${base}found/primer-proekta-5/`;
 
-test('process photos below the texts keep their own proportions, uncropped', async ({ page }) => {
-  await page.goto(project);
-  const photos = page.locator('.process-row img');
-  expect(await photos.count()).toBeGreaterThan(0);
+const photosOf = (page: Page) => page.locator('.process-row img').evaluateAll((images) => images.map((image) => {
+  const box = image.getBoundingClientRect();
+  return {
+    width: box.width,
+    height: box.height,
+    top: Math.round(box.top),
+    own: Number(image.getAttribute('width')) / Number(image.getAttribute('height')),
+    sizes: (image as HTMLImageElement).sizes,
+  };
+}));
+
+test('process photos below the texts keep their own proportions, uncropped, and none is squeezed narrow', async ({ page }) => {
+  await page.goto(rows);
   await expect(page.locator('.process-row')).toHaveClass(/justified/);
-  for (const photo of await photos.all()) {
-    const { shown, own, fit } = await photo.evaluate((image: HTMLImageElement) => {
-      const box = image.getBoundingClientRect();
-      return { shown: box.width / box.height, own: Number(image.getAttribute('width')) / Number(image.getAttribute('height')), fit: getComputedStyle(image).objectFit };
-    });
-    expect(Math.abs(shown / own - 1), `shown ${shown}, own ${own} (${fit})`).toBeLessThan(0.02);
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(async () => {
+      const photos = await photosOf(page);
+      const list = await page.locator('.process-row').evaluate((element) => element.getBoundingClientRect().width);
+      // JustifiedRows: narrower than 30% of a phone's list, or 160px on a wider page, is a last resort. It weighs
+      // against the other costs, so a photo may come a few pixels short of it, never squeezed far below.
+      const narrowest = (list < 700 ? list * 0.3 : 160) * 0.9;
+      const shown = photos.map((photo) => `${Math.round(photo.width)}x${Math.round(photo.height)}`).join(' ');
+      const fine = photos.length === 5
+        && new Set(photos.map((photo) => photo.top)).size > 1
+        && photos.every((photo) => Math.abs(photo.width / photo.height / photo.own - 1) < 0.02 && photo.width >= narrowest);
+      return fine || shown;
+    }, `${width}px: five photos in more than one row, whole, none much narrower than the narrowest allowed`).toBe(true);
   }
 });
 
+test('a lone process photo is no taller than most of a phone\'s screen, and keeps its height as the toolbar comes and goes', async ({ page }, info) => {
+  test.skip(!info.project.use.isMobile, 'the cap matters on a phone, where the photo fills the width');
+  await page.goto(lone);
+  const photo = page.locator('.process-row img');
+  await expect(photo).toHaveCount(1);
+  const screen = page.viewportSize()!;
+  const before = await photo.evaluate((image) => image.getBoundingClientRect().height);
+  expect(before).toBeLessThanOrEqual(screen.height * 0.75 + 1);
+  const { width, height, own } = (await photosOf(page))[0];
+  expect(Math.abs(width / height / own - 1)).toBeLessThan(0.02);
+  // Only the height changes, as when the browser's toolbar hides while scrolling.
+  await page.setViewportSize({ width: screen.width, height: screen.height + 72 });
+  await page.waitForTimeout(200);
+  expect(await photo.evaluate((image) => image.getBoundingClientRect().height)).toBe(before);
+});
+
 test('a process photo asks for a file as wide as it is shown', async ({ page }) => {
-  await page.goto(project);
-  for (const photo of await page.locator('.process-row img').all()) {
-    const { sizes, width } = await photo.evaluate((image: HTMLImageElement) => ({ sizes: image.sizes, width: image.getBoundingClientRect().width }));
-    expect(sizes).toBe(`${Math.ceil(width)}px`);
+  for (const path of [project, rows, lone]) {
+    await page.goto(path);
+    for (const photo of await photosOf(page)) expect(photo.sizes).toBe(`${Math.ceil(photo.width)}px`);
   }
 });
 
 test('the studio\'s other projects never leave one tile alone on the last row', async ({ page }, info) => {
   test.skip(Boolean(info.project.use.isMobile), 'phones show one row that scrolls');
-  // A project page that lists other projects of its studio (the fictional fixture has none; real content does).
-  await page.goto(`${base}found/`);
-  const pages = await page.locator('.catalogue a').evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href));
+  await page.goto(rows);
   const list = page.locator('.project-related-list');
-  let found = false;
-  for (const href of pages) {
-    await page.goto(href);
-    if (await list.count()) { found = true; break; }
-  }
-  test.skip(!found, 'no project here lists other projects of its studio');
+  await expect(list.locator('a', { hasText: 'Пример проекта 5' })).toHaveCount(1);
   for (const count of [5, 7, 9]) {
     // As many tiles as a studio might have: copies of the one there is.
     await list.evaluate((element, wanted) => {

@@ -24,6 +24,18 @@ places:
     lat: 50.0062
     lon: 10.0066
     projectIds: [p903]
+  - id: pl907
+    name: "Пример места проекта 4"
+    kind: project
+    lat: 50.0056
+    lon: 10.0048
+    projectIds: [p904]
+  - id: pl908
+    name: "Пример места проекта 5"
+    kind: project
+    lat: 50.0036
+    lon: 10.0056
+    projectIds: [p905]
   - id: pl905
     name: "Пример заметки"
     kind: note

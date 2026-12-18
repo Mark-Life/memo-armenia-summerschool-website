@@ -1,0 +1,9 @@
+id: o9006
+projectId: p904
+published: true
+label: "Ржавый ключ"
+alt: "Вымышленный пример: ржавый ключ с круглой головкой"
+width: 1000
+height: 500
+bounds: { x: 0.09, y: 0.22, width: 0.81, height: 0.56 }
+autoCutout: false

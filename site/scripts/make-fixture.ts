@@ -36,6 +36,17 @@ const objects: ObjectSpec[] = [
     width: 1000, height: 600,
     svg: '<path d="M90 300 C250 120 420 460 580 260 C700 120 820 220 910 300 L900 400 C800 320 720 260 600 380 C430 560 260 230 100 400 Z" fill="#7762a0"/><path d="M110 330 C260 180 420 500 590 300 C700 180 820 260 905 340" stroke="#d89b74" stroke-width="20" fill="none"/>',
   },
+  // Projects 4 and 5 own one object each, so the studio's project pages list each other below.
+  {
+    id: 'o9006', projectId: 'p904', label: 'Ржавый ключ', alt: 'Вымышленный пример: ржавый ключ с круглой головкой',
+    width: 1000, height: 500,
+    svg: '<circle cx="230" cy="250" r="140" fill="#8a4f32"/><circle cx="230" cy="250" r="60" fill="none"/><rect x="340" y="220" width="560" height="60" fill="#8a4f32"/><rect x="780" y="280" width="40" height="90" fill="#8a4f32"/><rect x="860" y="280" width="40" height="70" fill="#8a4f32"/><circle cx="230" cy="250" r="55" fill="#eee7db"/>',
+  },
+  {
+    id: 'o9007', projectId: 'p905', label: 'Осколок стекла', alt: 'Вымышленный пример: зелёный осколок бутылочного стекла',
+    width: 800, height: 800,
+    svg: '<path d="M200 160 L560 120 L680 420 L420 700 L150 520 Z" fill="#4f7a5a" opacity=".85"/><path d="M260 210 L500 180 L540 300" stroke="#b9d6be" stroke-width="16" fill="none" stroke-linecap="round"/>',
+  },
 ];
 
 async function alphaBounds(png: Buffer) {
@@ -81,12 +92,12 @@ for (const spec of objects) {
   ].join('\n'));
 }
 
-// Placeholder "photos": abstract compositions, clearly not photographs.
-const photo = (hue: string, accent: string, label: string) => svgDoc(1200, 800, `
-  <rect width="1200" height="800" fill="${hue}"/>
-  <circle cx="860" cy="300" r="220" fill="${accent}" opacity=".55"/>
-  <rect x="140" y="420" width="520" height="240" fill="#eee7db" opacity=".35"/>
-  <text x="140" y="300" font-family="sans-serif" font-size="64" fill="#eee7db">${label}</text>`);
+// Placeholder "photos": abstract compositions, clearly not photographs. 3:2 unless given another size.
+const photo = (hue: string, accent: string, label: string, width = 1200, height = 800) => svgDoc(width, height, `
+  <rect width="${width}" height="${height}" fill="${hue}"/>
+  <circle cx="${width * 860 / 1200}" cy="${height * 300 / 800}" r="${Math.min(width, height) * 220 / 800}" fill="${accent}" opacity=".55"/>
+  <rect x="${width * 140 / 1200}" y="${height * 420 / 800}" width="${width * 520 / 1200}" height="${height * 240 / 800}" fill="#eee7db" opacity=".35"/>
+  <text x="${width * 140 / 1200}" y="${height * 300 / 800}" font-family="sans-serif" font-size="64" fill="#eee7db">${label}</text>`);
 
 const photos: Array<[string, Buffer]> = [
   ['projects/p901/media/01.jpg', photo('#6b7971', '#a98048', 'Пример фото 1')],
@@ -96,6 +107,16 @@ const photos: Array<[string, Buffer]> = [
   ['projects/p903/media/01.jpg', photo('#a98048', '#4d7592', 'Пример фото 4')],
   // The same view at night, so the fixture has a project page with the day / night switch.
   ['projects/p903/media/01-night.jpg', photo('#26231f', '#a98048', 'Пример фото 4, ночь')],
+  // Process photos of every shape, for the rows below a project's texts: a panorama, portraits, a square.
+  ['projects/p904/media/01.jpg', photo('#6b7971', '#a65e45', 'Пример фото 5')],
+  ['projects/p904/media/02.jpg', photo('#4d7592', '#eee7db', 'Пример панорамы', 2400, 800)],
+  ['projects/p904/media/03.jpg', photo('#a65e45', '#26231f', 'Фото 7', 800, 1200)],
+  ['projects/p904/media/04.jpg', photo('#5e6b52', '#a98048', 'Пример фото 8')],
+  ['projects/p904/media/05.jpg', photo('#a98048', '#6b7971', 'Фото 9', 1000, 1000)],
+  ['projects/p904/media/06.jpg', photo('#26231f', '#4d7592', 'Фото 10', 900, 1350)],
+  // One tall process photo: on a phone it stands alone, no taller than most of the screen.
+  ['projects/p905/media/01.jpg', photo('#7762a0', '#a98048', 'Пример фото 11')],
+  ['projects/p905/media/02.jpg', photo('#5e6b52', '#eee7db', 'Фото 12', 600, 1400)],
   ['pages/pokr-ayrum/media/figure-01.jpg', photo('#4d7592', '#a98048', 'Пример иллюстрации')],
 ];
 for (const [relative, svg] of photos) {

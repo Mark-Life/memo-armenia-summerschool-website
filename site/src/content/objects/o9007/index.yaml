@@ -1,0 +1,9 @@
+id: o9007
+projectId: p905
+published: true
+label: "Осколок стекла"
+alt: "Вымышленный пример: зелёный осколок бутылочного стекла"
+width: 800
+height: 800
+bounds: { x: 0.188, y: 0.15, width: 0.663, height: 0.725 }
+autoCutout: false

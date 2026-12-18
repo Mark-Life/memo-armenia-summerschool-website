@@ -202,8 +202,8 @@ test('in a tab with nothing behind it (a project opened in a new tab), the back 
   const cases: Array<[string, string, string]> = [
     [base, '← Все предметы', base],
     [`${base}found/`, '← Все проекты', `${base}found/`],
-    // A filtered FOUND keeps its filter.
-    [`${base}found/?studio=Пример студии`, '← Все проекты', `${base}found/?studio=Пример студии`],
+    // A filtered FOUND keeps its filter (FOUND writes the space in its address as +).
+    [`${base}found/?studio=Пример студии`, '← Все проекты', `${base}found/?studio=Пример+студии`],
     [`${base}pokr-ayrum/`, '← ПОКР АЙРУМ', `${base}pokr-ayrum/`],
     [`${base}en/pokr-ayrum/`, '← POKR AYRUM', `${base}en/pokr-ayrum/`],
   ];

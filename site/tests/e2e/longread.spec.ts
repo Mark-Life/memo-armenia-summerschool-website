@@ -175,8 +175,8 @@ test('the ways on lead to the objects and the projects, each over its pictures; 
   const doors = page.locator('.doors .door-link');
   await expect(doors).toHaveCount(2);
   await expect(doors.nth(0)).toHaveAttribute('href', base);
-  // The fixture has one project whose single object is settled; the other two own two objects each.
-  await expect(doors.nth(0).locator('.cutout img')).toHaveCount(1);
+  // The fixture has three projects whose single object is settled; the other two own two objects each.
+  await expect(doors.nth(0).locator('.cutout img')).toHaveCount(3);
   await expect(doors.nth(1)).toHaveAttribute('href', `${base}found/`);
   await expect(doors.nth(0)).toHaveText('LOST');
   await expect(doors.nth(1)).toHaveText('FOUND');
