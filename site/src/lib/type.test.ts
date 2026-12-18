@@ -3,10 +3,11 @@
 // down, or in a component, would drift from the scale without anyone seeing where.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { readStyles } from './styles-source.ts';
 import test from 'node:test';
 
 const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '');
-const css = withoutComments(readFileSync(new URL('../styles/global.css', import.meta.url), 'utf8'));
+const css = withoutComments(readStyles());
 const components = readdirSync(new URL('../', import.meta.url), { recursive: true }).map(String).filter((name) => name.endsWith('.astro'))
   .map((file) => {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -52,7 +53,7 @@ function offScale(styles: string): string[] {
   return found;
 }
 
-test('every rule in global.css takes its type from the tokens', () => {
+test('every rule in the site styles takes its type from the tokens', () => {
   assert.deepEqual(offScale(css), [], 'use a --text-, --weight-, --leading-, --tracking- or --font- token from the type block');
 });
 

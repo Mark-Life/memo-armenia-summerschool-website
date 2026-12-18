@@ -1,0 +1,76 @@
+/* 404 */
+.not-found h1 { margin-bottom: 1rem; }
+.not-found-links { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+.not-found-links a { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--text-lg); font-weight: var(--weight-strong); }
+
+/* Footer */
+/* Footer: a slightly darker band. Narrow: text, Instagram, partners stacked. Wide: text and Instagram
+   share the first line, partners take their own line below. */
+.site-footer {
+  position: relative; z-index: 20;
+  display: grid; gap: .75rem;
+  padding: clamp(2rem, 5vw, 3.5rem) var(--gutter);
+  background: var(--footer-band);
+  color: var(--muted); font-size: var(--text-sm);
+}
+.footer-text { margin: 0; color: var(--ink); }
+.footer-partners { display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.footer-partners li { display: flex; align-items: center; min-height: 48px; }
+.footer-partners a { display: inline-flex; align-items: center; min-height: 48px; }
+/* A partner's logo: about the height of two footer lines, its width set per logo in Footer.astro. At night the
+   black letters and lines turn light and the red flame stays red. */
+.partner-logo img { display: block; width: var(--logo-width, 122px); height: auto; }
+@media (prefers-color-scheme: dark) { .partner-logo img { filter: invert(.92) hue-rotate(180deg); } }
+.footer-social { margin: 0; }
+.footer-social a { display: inline-flex; align-items: center; min-height: 48px; }
+.footer-credit { margin: 0; }
+.footer-credit a { display: inline-flex; align-items: center; min-height: 48px; }
+@media (min-width: 900px) {
+  .site-footer { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 3rem; }
+  .footer-text { white-space: nowrap; }
+  .footer-social { justify-self: end; }
+  .footer-partners { gap: 0 3.5rem; }
+  .footer-credit { justify-self: end; margin-top: .5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .background-grain::before { animation: none !important; }
+  .lang-switch { transition: none !important; }
+  html.js .object-field[data-ready="false"] { animation-duration: 3s !important; }
+  /* Its new height at once: a frame of the old one let scroll anchoring carry a linked object off the screen. */
+  .object-field { transition: none !important; }
+  /* Their new size at once: the script that places the margin's pictures measures them right after it sizes them
+     (MarginColumn.astro), and a transition, however short, would show it the old one. */
+  .longread-body .media-figure, .longread-body .media-figure :is(img, .photo-slot-frame), .margin-note { transition: none !important; }
+  .object-card:is(:focus-visible, :hover) .object-figure { transform: rotate(0deg) scale(1.035); }
+}
+
+/* Language switch: fixed in the bottom-right corner on every page. */
+.lang-switch {
+  position: fixed; z-index: 100;
+  right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex; gap: 2px; padding: 4px;
+  border-radius: 999px;
+  background: var(--float); backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-xs); font-weight: var(--weight-display); letter-spacing: var(--tracking-caps);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+/* Keep links in the tab order; focus reveals them immediately, even while scrolled down. */
+.lang-switch[data-hidden]:not(:focus-within) {
+  transform: translateY(calc(100% + max(12px, env(safe-area-inset-bottom)) + 16px));
+  opacity: 0; pointer-events: none;
+}
+.lang-switch:focus-within { transition: none; }
+.lang-switch a { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0 .55rem; border-radius: 999px; color: var(--muted); text-decoration: none; }
+.lang-switch a:hover:not([aria-current]) { color: var(--ink); }
+.lang-switch a[aria-current] { background: var(--ink); color: var(--paper); }
+.lang-switch a:focus-visible { outline: 3px solid var(--lichen); outline-offset: 2px; }
+/* Keep the last footer line clear of the language switch. */
+.site-footer { padding-bottom: calc(clamp(2rem, 5vw, 3.5rem) + 3.5rem); }
+
+/* Text not yet written in this language: muted, on a dashed line. */
+.pending { color: var(--muted); text-decoration: underline dashed var(--line); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.pending-block { margin: 0; padding: 1rem 1.2rem; border: 2px dashed var(--line); border-radius: .8rem; text-decoration: none; }
+

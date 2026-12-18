@@ -1,0 +1,49 @@
+/* FOUND filter (CatalogueFilters.astro): chips by studio, medium and shift above the catalogue. Unlike the home
+   keywords these are buttons: pill-shaped, a 48px target, pressed in ink like the language switch. Each group is a
+   row: its label on the left on wide screens, above it on phones, where a row scrolls sideways to the screen edges. */
+/* FOUND opens on its filters, under the header word that names it, and the tiles follow close below (Alex, 2026-12-09). */
+.found-filters { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .5rem 1.5rem; margin: 0; }
+.found-filters ~ .catalogue { margin-top: var(--step-3); }
+.found-filters[hidden], .filter-reset[hidden] { display: none; }
+/* With no filter on, the count line is empty and takes no room. */
+.filter-status:has([data-filter-count]:empty):has(.filter-reset[hidden]) { min-height: 0; }
+.filter-group { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; }
+/* The label stands level with the middle of its row of 48px chips. */
+.filter-group-label { display: flex; align-items: center; min-height: 48px; color: var(--muted); font-size: var(--text-xs); letter-spacing: var(--tracking-caps); line-height: var(--leading-caption); text-transform: uppercase; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.filter-chip {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.05rem;
+  border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper-light); color: var(--ink);
+  font: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); white-space: nowrap; cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+/* A portrait tablet has room for a group's chips on one row only if they are a little narrower: the Armenian studios
+   left «Կինո» alone on a second row. */
+@media (min-width: 720px) and (max-width: 899px) { .filter-chip { padding: 0 .8rem; } }
+.filter-chip:hover:not([aria-pressed="true"]) { border-color: var(--ink); }
+.filter-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.filter-chip:focus-visible, .filter-reset:focus-visible { outline: 3px solid var(--lichen); outline-offset: 2px; }
+.filter-status { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; min-height: 48px; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.filter-reset { min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.found-filters ~ ul > li[hidden] { display: none !important; }
+@media (max-width: 719px) {
+  .found-filters { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .filter-group { gap: .1rem; }
+  .filter-group-label { min-height: 0; }
+  .filter-status { grid-column: 1; }
+  /* One row per group that runs off both screen edges and scrolls; the padding keeps focus rings visible. The row
+     fades out towards the right edge, so a row with more chips always shows it, whatever chip the edge falls on;
+     the wider right padding lets the last chip scroll clear of the fade. */
+  .filter-chips {
+    --fade: 3rem;
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin: 0 calc(-1 * var(--gutter)); padding: 5px var(--fade) 5px var(--gutter); scroll-padding-inline: var(--gutter) var(--fade);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--fade)), transparent);
+  }
+  .filter-chips::-webkit-scrollbar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-chip { transition: none; }
+}
+

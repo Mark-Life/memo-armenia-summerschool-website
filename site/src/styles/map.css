@@ -1,0 +1,149 @@
+/* Map of places (PlaceMap.astro): an ink-on-paper drawing from OpenStreetMap and SRTM relief.
+   Project places are clay, village notes paper with a muted ring, Green Camp a lichen square.
+   Line widths stay in screen pixels at every size (non-scaling strokes). */
+.place-map { margin-top: clamp(3rem, 8vw, 6rem); container-type: inline-size; }
+/* After the longread's ways on the map follows at the same spacing as the rows above it. */
+.ways-on + .place-map { margin-top: clamp(1.75rem, 4vw, 2.5rem); }
+.place-map-main > h2 { margin: 0 0 clamp(1rem, 3vw, 1.75rem); font-size: var(--text-xl); }
+.place-map-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); }
+.place-map-figure { position: relative; margin: 0 calc(-1 * var(--gutter)); }
+.place-map-svg { display: block; width: 100%; height: auto; background: var(--paper-light); }
+.place-map-svg path, .place-map-svg line, .place-map-svg circle, .place-map-svg rect { vector-effect: non-scaling-stroke; }
+.pm-base path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pm-base .pm-contour { stroke: var(--line); stroke-width: .8; opacity: .8; }
+.pm-base .pm-contour-index { stroke: var(--line); stroke-width: 1.4; }
+.pm-base .pm-water { fill: var(--water); stroke: var(--oxidized); stroke-width: .8; }
+.pm-base .pm-cliff { stroke: var(--muted); stroke-width: 3; stroke-dasharray: 1 4; opacity: .45; }
+.pm-base .pm-stream { stroke: var(--oxidized); stroke-width: 1.2; opacity: .8; }
+.pm-base .pm-river { stroke: var(--oxidized); stroke-width: 4; opacity: .7; }
+.pm-base .pm-track { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; opacity: .7; }
+.pm-base .pm-path { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 1 3; }
+.pm-base .pm-road { stroke: var(--muted); stroke-width: 1.6; opacity: .85; }
+.pm-base .pm-road-major { stroke: var(--ink); stroke-width: 2.4; opacity: .7; }
+.pm-base .pm-rail { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 8 3; opacity: .7; }
+.pm-base .pm-cableway { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 6; }
+.pm-base .pm-building { fill: var(--line); stroke: none; }
+.pm-leaders line { stroke: var(--muted); stroke-width: 1; }
+.pm-leaders circle { fill: var(--muted); }
+.pm-hit { fill: transparent; stroke: none; }
+.pm-dot { stroke-width: 1.5; transition: transform 160ms ease; transform-box: fill-box; transform-origin: center; }
+/* Outside the type scale on purpose: 13 is in the drawing's own units and scales with the map, as its markers do. */
+.pm-marker text { font-size: 13px; font-weight: var(--weight-display); text-anchor: middle; pointer-events: none; }
+.pm-project .pm-dot { fill: var(--clay); stroke: var(--paper-light); }
+.pm-project text { fill: var(--paper-light); }
+.pm-note .pm-dot { fill: var(--paper-light); stroke: var(--muted); }
+.pm-note text { fill: var(--muted); }
+.pm-camp .pm-dot { fill: var(--lichen); stroke: var(--paper-light); }
+.pm-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pm-marker { cursor: pointer; }
+.pm-marker:focus-visible { outline: none; }
+.pm-marker:focus-visible .pm-hit { stroke: var(--ink); stroke-width: 2; }
+.pm-marker[data-active] .pm-dot, .pm-marker:hover .pm-dot { transform: scale(1.3); }
+.pm-project[data-active] .pm-dot { fill: var(--ink); }
+/* Narrow: the drawing keeps a readable scale and swipes sideways inside its frame. */
+.place-map-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+@container (max-width: 40rem) { .place-map-scroll .place-map-svg { width: 40rem; max-width: none; } }
+.place-map-credit {
+  position: absolute; right: .5rem; bottom: .4rem; margin: 0;
+  padding: 0 .4rem; border-radius: .3rem; background: var(--map-label);
+  color: var(--muted); font-size: var(--text-xs); line-height: var(--leading-caption);
+}
+/* Its 48px target reaches down from the line, past the drawing's edge into the empty room below it, and never up
+   over the markers. */
+.place-map-credit a { position: relative; }
+.place-map-credit a::after { content: ""; position: absolute; top: 0; right: -.4rem; left: -.4rem; height: 48px; }
+/* The phone's strip has no room below it, only the list: there the credit stands under the map instead (see the
+   strip below), and this one is hidden. */
+.place-map-credit-phone { display: none; margin: .5rem 0 0; text-align: right; }
+.place-map-tip {
+  position: absolute; z-index: 2; margin: 0; max-width: min(18rem, 60%);
+  padding: .35rem .6rem; border-radius: .4rem; background: var(--ink); color: var(--paper-light);
+  font-size: var(--text-sm); font-weight: var(--weight-strong); line-height: var(--leading-snug); pointer-events: none;
+}
+/* The script places it beside its marker, inside the part of the frame on the screen (PlaceMap.astro). */
+.place-map-tip[hidden] { display: none; }
+
+.place-map-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-content: start; } /* the column never grows to a long word (zoomed-in phones) */
+.place-map-group h3 { margin: 0 0 .5rem; color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-regular); line-height: var(--leading-caption); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.place-map-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); column-gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+/* The row of the marker pointed at or clicked gets a clay wash reaching a little past the text. */
+.place-map-list > li { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); column-gap: .7rem; align-items: start; border-top: 1px solid var(--line); }
+.place-map-list > li::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -.6rem; border-radius: .5rem;
+  background: transparent; transition: background-color 160ms ease;
+}
+.place-map-list > li:is([data-active], :target)::before { background: var(--clay-wash); }
+.pm-item { grid-column: 2; display: flex; align-items: flex-start; min-height: 48px; padding: .6rem 0; text-decoration: none; }
+a.pm-item:hover .pm-name, .place-map-list > li[data-active] .pm-name { text-decoration: underline; }
+/* The number that starts a row, drawn as its marker: a button that shows the place on the drawing. Its touch target
+   reaches past the dot, into the gutter and the row's padding. */
+.pm-key {
+  position: relative; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin: .55rem 0 0; padding: 0;
+  border: 0; border-radius: 50%; background: none; font: inherit; font-size: var(--text-xs); font-weight: var(--weight-display); line-height: var(--leading-none); cursor: pointer;
+}
+.pm-key::after { content: ""; position: absolute; inset: -.7rem -.55rem -.7rem -.6rem; }
+.pm-key.pm-project { background: var(--clay); color: var(--paper-light); }
+.pm-key.pm-note { border: 1.5px solid var(--muted); color: var(--muted); }
+.pm-key.pm-camp { border-radius: .3rem; background: var(--lichen); }
+.place-map-list > li[data-active] .pm-key.pm-project { background: var(--ink); }
+.pm-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; min-width: 0; line-height: var(--leading-snug); overflow-wrap: break-word; }
+.pm-name { font-weight: var(--weight-strong); }
+.pm-issue { color: var(--clay); font-size: var(--text-xs); font-weight: var(--weight-strong); }
+.pm-issue::before { content: "! "; }
+.pm-links { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 1rem; margin: -.6rem 0 .2rem; padding: 0; list-style: none; font-size: var(--text-sm); }
+.pm-links a { display: inline-flex; align-items: center; min-height: 48px; }
+
+/* Per-project «where is it» map */
+.place-map-where { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.place-map-where h2 { margin: 0 0 1rem; font-size: var(--text-xl); }
+.place-map-small { margin: 0; max-width: 28rem; }
+/* The drawing is taller than the frame around the places (see PlaceMap); by default show just that frame. */
+.place-map-small .place-map-svg { aspect-ratio: 1 / var(--map-frame); border-radius: .8rem; }
+.pm-other { fill: var(--paper-light); stroke: var(--muted); stroke-width: 1; }
+.pm-halo { fill: var(--clay-halo); }
+.pm-here { fill: var(--clay); stroke: var(--paper-light); stroke-width: 2; }
+/* The drawing itself leads to the full map. */
+.place-map-open { display: block; border-radius: .8rem; }
+.place-map-open .place-map-svg { display: block; transition: box-shadow 190ms ease; }
+.place-map-open:hover .place-map-svg { box-shadow: 0 0 0 2px var(--clay); }
+.place-map-small figcaption { display: flex; justify-content: flex-end; margin-top: .4rem; }
+.place-map-credit-inline { color: var(--muted); font-size: var(--text-xs); }
+/* A 48px touch target around the small line: from just under the drawing (the caption stands .4rem below it, the
+   phone's credit .5rem) down into the empty room below the line. */
+.place-map-credit-inline a { position: relative; }
+.place-map-credit-inline a::after { content: ""; position: absolute; top: -.4rem; right: 0; left: 0; height: 48px; }
+
+@media (min-width: 640px) {
+  .place-map-figure { margin: 0; }
+  .place-map-svg { border-radius: .8rem; }
+}
+/* Where the drawing doesn't swipe, the title and the whole drawing fit on the screen together. On a short screen
+   (a phone on its side) it keeps the swiping drawing's scale instead, so the markers stay readable and tappable;
+   the page scrolls past it. --map-fit is the width at which the drawing and its title fill the screen's height. */
+.place-map-layout { --map-fit: calc((100svh - 2rem - var(--map-head, 4.5rem)) * var(--map-aspect, 1.2)); }
+@container (min-width: 40rem) {
+  .place-map-figure { width: min(100%, max(40rem, var(--map-fit))); }
+}
+/* Wide (iPad landscape and up, an iPad mini with Safari's sidebar open too): the map on the left, the list beside
+   it, starting level with the drawing. On the narrower of these screens the list takes a third, so the drawing keeps
+   the rest. Only on a screen tall enough for the drawing to keep about 530px of width beside the list (34rem): on a
+   shorter one, such as a phone on its side, a drawing fitted to the height had markers too small to read or tap, so
+   there the list stays below it, as on a narrow screen.
+   On a screen wider than the drawing and the list need, the two stand together (Alex, 2026-12-18), the drawing's
+   column no wider than the drawing, from the page's left edge like everything above them. */
+@media (min-height: 34rem) {
+  @container (min-width: 48rem) {
+    .place-map-layout { grid-template-columns: minmax(0, var(--map-fit)) minmax(15rem, min(24rem, 34cqw)); justify-content: start; align-items: start; }
+    /* Beside the list the drawing stays in view, so there it always fits the screen. */
+    .place-map-figure { width: min(100%, var(--map-fit)); }
+    /* The title and the drawing stay in the vertical centre of the screen while the list scrolls (without the
+       script, at the top). */
+    .place-map-main { position: sticky; top: max(1rem, calc(50vh - var(--map-half, 50vh))); }
+    .place-map-lists { padding-top: var(--map-head, 4.5rem); }
+    .place-map-list { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-dot, .place-map-list > li::before { transition: none; }
+}
+

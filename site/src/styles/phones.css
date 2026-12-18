@@ -1,0 +1,82 @@
+/* Phones: one column, and none of the air a wide page needs. Every vertical gap here is one of the four steps.
+   Each page starts with its content on the first screen: FOUND with its filter and the first tiles, a project with
+   its title and facts, the place page with its text and the top of the map. */
+@media (max-width: 559px) {
+  .page-shell { padding: var(--step-2) 0 var(--step-4); }
+  .page-sub { margin-top: 0; }
+
+  .found-filters { gap: var(--step-1); }
+  .filter-group { gap: 0; }
+  .catalogue { margin-top: var(--step-2); }
+  .found-filters ~ .catalogue { margin-top: var(--step-1); }
+
+  /* Project page. The back link is a 48px target around one small line, so it sits closer to the header. */
+  .back-row { margin: calc(-1 * var(--step-1)) 0 0; }
+  .project-head { margin-bottom: var(--step-3); }
+  .project-objects { margin-top: var(--step-3); }
+  .project-objects ul { gap: var(--step-2); }
+  /* Side by side only while each column keeps room for a word: at 200% zoom they stack again. */
+  @container (min-width: 16rem) {
+    /* Team and studio share a line; what it is made from runs the full width under them. */
+    .project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--step-2) var(--step-3); }
+    .project-fact-materials { grid-column: 1 / -1; }
+    /* The object is a thumbnail with its text beside it: the page's picture is the piece itself, below. */
+    .project-object { grid-template-columns: 6rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: .25rem var(--step-2); }
+    .project-object-link { grid-area: 1 / 1 / 3 / 3; grid-template-columns: subgrid; grid-template-rows: subgrid; gap: .25rem var(--step-2); width: auto; }
+    .project-object-link img { grid-area: 1 / 1 / 3 / 2; max-width: 100%; max-height: 7.5rem; min-height: calc(min(7.5rem, min(288px, 6rem) * var(--ratio)) - 1px); }
+    .project-object-name { grid-area: 1 / 2 / 3; align-self: center; }
+    .project-object-circle { grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-rows: auto; align-items: center; }
+    .project-object-circle a { width: 100%; }
+  }
+  /* «Where is it»: the shortest frame that still shows every place of the project. */
+  .project-intro:not(.project-intro-no-media) > .project-main { margin-top: var(--step-3); }
+  .project-where .place-map-open { min-height: calc(100cqw * var(--map-shortest)); }
+  .project-where-placeholder { min-height: calc(100cqw * .5); }
+  .project-story { gap: var(--step-3); margin-top: var(--step-4); }
+  .project-text { margin-top: var(--step-3); }
+  .project-text h2 { margin-bottom: var(--step-1); }
+  .project-process { margin-top: var(--step-3); }
+  .project-related { margin-top: var(--step-4); }
+  .project-related-list { margin-top: var(--step-1); }
+
+  /* The place page. */
+  .page-head:has(.page-sub) + .longread-layout { margin-top: var(--step-2); }
+  .longread-toc { margin-bottom: var(--step-3); }
+  .longread-body .section-head-2 { margin: var(--step-4) 0 var(--step-2); }
+  .longread-body .section-head-3 { margin: var(--step-3) 0 var(--step-1); }
+  .longread-body > .section-head:first-child { margin-top: 0; }
+  .longread-body .media-figure, .story-projects { margin: var(--step-3) 0; }
+  /* The ways on follow the share row as more rows, each under its own line. */
+  .longread-end { margin-top: var(--step-4); }
+  .ways-on { margin-top: 0; }
+  .place-map { margin-top: var(--step-4); }
+  .place-map-main > h2 { margin-bottom: var(--step-2); }
+  .place-map-lists { gap: var(--step-3); }
+
+  /* Footer: its links are 48px rows already and need no gaps between them. The bottom keeps the last line clear of
+     the language switch. */
+  .site-footer { gap: 0; padding-top: var(--step-3); padding-bottom: calc(3.5rem + var(--step-1)); }
+  .footer-partners { margin-top: 0; }
+}
+
+/* Phones, upright: the map stays at the top of the screen as a strip while the list of places scrolls under it, so
+   a row and its marker are on the screen together. The title scrolls away; the drawing keeps its readable scale and
+   swipes sideways inside the strip, while an upward or downward swipe on it scrolls the page (a row's number pans
+   the drawing to a marker above or below the strip). The strip takes about two fifths of the screen, and the language
+   switch at the bottom never reaches it. A short screen (a phone on its side) has no room for both: there the map
+   scrolls with the page as before. */
+@media (max-width: 559px) and (min-height: 30rem) {
+  .place-map-layout { display: block; }
+  .place-map-main { display: contents; } /* the drawing sticks within the whole layout, past the title */
+  .place-map-figure { position: sticky; top: 0; z-index: 5; box-shadow: 0 1px 0 var(--line), var(--shadow-strip); }
+  /* Pinned, the strip reaches up under Safari's status bar, which otherwise shows the rows scrolling past above it. */
+  .place-map-figure[data-pinned]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--paper-light); pointer-events: none; }
+  .place-map-scroll { height: clamp(14rem, 42vh, 23rem); height: clamp(14rem, 42svh, 23rem); overflow: auto hidden; scrollbar-width: none; }
+  .place-map-scroll::-webkit-scrollbar { display: none; }
+  .place-map-lists { margin-top: var(--step-3); }
+  /* The credit stands under the strip, outside it, and scrolls away under it with the list. */
+  .place-map-figure .place-map-credit { display: none; }
+  .place-map-credit-phone { display: block; }
+  /* A row reached from its marker, or a link reached by keyboard, stops right under the strip. */
+  .place-map-list > li, .place-map-list a { scroll-margin-top: calc(clamp(14rem, 42vh, 23rem) + var(--step-2)); scroll-margin-top: calc(clamp(14rem, 42svh, 23rem) + var(--step-2)); }
+}

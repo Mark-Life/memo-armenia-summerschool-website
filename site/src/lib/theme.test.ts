@@ -2,9 +2,10 @@
 // a colour written in place further down, or a new colour token without a night value, would show only at night.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { readStyles } from './styles-source.ts';
 import test from 'node:test';
 
-const css = readFileSync(new URL('../styles/global.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readStyles().replace(/\/\*[\s\S]*?\*\//g, '');
 const layout = readFileSync(new URL('../layouts/Base.astro', import.meta.url), 'utf8');
 
 /** The `{ … }` block that opens at or after `from`, and where it ends. */

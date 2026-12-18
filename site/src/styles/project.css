@@ -1,0 +1,181 @@
+/* Project page */
+/* At most 100rem (1600px) wide, in the middle of a wider screen, so the piece, its facts, texts and map stay together
+   instead of the right column taking all the width (Alex, 2026-12-18). Up to 1728px the gutters decide, as before. */
+.page-shell.project { margin-inline: max(var(--gutter), (100% - 100rem) / 2); }
+.back-row { margin: 0 0 1.5rem; }
+.back-link { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--text-sm); }
+.project-head { margin: 0 0 2rem; }
+.project-main { container-type: inline-size; }
+.project-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); margin: 0; }
+/* Two columns where they fit: team and studio on the left, materials beside them. */
+@container (min-width: 34rem) {
+  .project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .project-fact-materials { grid-column: 2; grid-row: 1 / span 2; }
+}
+.project-facts dt, .project-objects h2, .project-where .place-map-where h2 { color: var(--muted); font-size: var(--text-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.project-facts dd { margin: .3rem 0 0; }
+/* On the project page the object and «where is it» are labelled like the facts beside them, their pictures level with
+   the facts' text. */
+.project-objects h2, .project-where .place-map-where h2 { margin: 0 0 .3rem; font-weight: var(--weight-regular); line-height: inherit; }
+.project-facts dd .prose > :first-child { margin-top: 0; }
+/* The object is one linked cut-out and its one text. */
+.project-objects { container-type: inline-size; margin-top: clamp(2rem, 5vw, 3rem); }
+.project-objects ul { display: grid; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.project-object { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.project-object-link { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: .75rem; width: min(100%, 18rem); text-decoration: none; }
+.project-object-link img { display: block; width: auto; height: auto; max-height: 16rem; filter: var(--lift-tile); }
+/* The cut-out's height is held before it loads, so the column doesn't jump: a pixel under what the loaded picture
+   takes (288px wide, its sizes, at most as wide as its column), so that alone still decides. --ratio: height / width. */
+.project-object-link img { --shown: min(288px, 18rem, 100cqw); min-height: calc(min(16rem, var(--shown) * var(--ratio)) - 1px); }
+.project-object-name { font-weight: var(--weight-strong); }
+.project-object-link:is(:hover, :focus-visible) .project-object-name { text-decoration: underline; }
+.project-object-link:is(:hover, :focus-visible) img { filter: var(--lift-tile-up); }
+.project-object-circle { color: var(--muted); font-size: var(--text-sm); }
+.project-object-circle a { display: block; width: min(11rem, 60vw); }
+.project-object-circle .project-circle { width: 100%; }
+
+/* Under the title, three blocks: main photo or video | facts and object; story | where it is; process photos in one
+   row (Alex, 2026-12-08). Wide screens put each block in two columns, the piece and the story on the left; phones
+   stack them in that order. Without a photo or video the facts take the left column and the object the right; without
+   «where» (films, zines, or no place) the story stands alone. */
+.project-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 4rem); }
+.project-intro { row-gap: 0; }
+@media (max-width: 899px) { .project-intro:not(.project-intro-no-media) > .project-main { margin-top: clamp(2rem, 5vw, 3rem); } }
+.project-story { margin-top: clamp(3rem, 8vw, 6rem); }
+/* «Where is it»: the map's frame (see PlaceMap), never shorter than what shows every place of the project. */
+.project-where { container-type: inline-size; display: flex; flex-direction: column; }
+.project-where .place-map-where { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 0; }
+.project-where .place-map-small { flex: 1 1 auto; display: flex; flex-direction: column; max-width: none; }
+.project-where .place-map-open {
+  flex: 1 1 0px; display: flex; flex-direction: column; min-height: calc(100cqw * var(--map-frame)); max-height: calc(100cqw * var(--map-tallest));
+}
+.project-where .place-map-open .place-map-svg { flex: 1 1 0px; height: auto; aspect-ratio: auto; }
+.project-where-placeholder { flex: 1 1 0px; margin: 0; min-height: calc(100cqw * 420 / 640); max-height: calc(100cqw * 1.4); }
+.project-texts .project-text:first-child { margin-top: 0; }
+.project-text { max-width: 68ch; margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.project-text h2 { font-size: var(--text-xl); margin: 0 0 1rem; }
+/* «История проекта» and «От автора» are long reading text, set as the essay on ПОКР АЙРУМ is. */
+.project-text .prose { font-family: var(--font-read); font-size: var(--text-read); line-height: var(--leading-read); }
+.project-story-link { max-width: 68ch; margin: .5rem 0 0; }
+.project-story-link a { display: inline-block; padding: .7rem 0; }
+.main-media-placeholder { margin: 0; aspect-ratio: 4 / 3; }
+.main-media-placeholder.video-placeholder { aspect-ratio: 16 / 9; }
+.main-photo a { display: block; cursor: zoom-in; }
+.project-main-media:empty { display: none; }
+.project-process { margin-top: clamp(3rem, 8vw, 5.5rem); }
+/* The process photos below the texts: whole, each at its own proportions (Alex, 2026-12-10), in rows of one height.
+   JustifiedRows.astro fits the rows to the page's width. Without it (no scripts, or more photos than it lays out) each
+   photo keeps one height where the page has room and shrinks whole where it hasn't, so a panorama on a phone is
+   narrower and lower rather than cut. */
+.process-row { display: flex; flex-wrap: wrap; gap: clamp(.75rem, 2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+.process-row li { flex: 0 0 auto; max-width: 100%; }
+.process-row a { display: block; cursor: zoom-in; }
+.process-row img { display: block; width: auto; max-width: 100%; height: auto; max-height: clamp(9rem, 22vw, 20rem); border-radius: .4rem; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
+/* The script gives each photo its row's height and its own width; cover only hides a fraction of a pixel's rounding. */
+.process-row.justified img { width: 100%; max-height: none; object-fit: cover; }
+.process-row a:hover img { transform: scale(1.02); }
+/* Photos beside the texts (a project without «where»): columns that keep each photo's proportions, filled top to
+   bottom; under the texts on narrower screens. */
+.side-photos { columns: var(--columns, 2); column-gap: clamp(.75rem, 2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+.side-photos li { break-inside: avoid; margin-bottom: clamp(.75rem, 2vw, 1.25rem); }
+.side-photos a { display: block; cursor: zoom-in; }
+.side-photos img { display: block; width: 100%; height: auto; border-radius: .4rem; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
+.side-photos a:hover img { transform: scale(1.02); }
+/* With scripts (JustifiedRows.astro): justified rows, each photo's width and height set by the script. */
+.side-photos.justified { columns: auto; display: flex; flex-wrap: wrap; gap: clamp(.75rem, 2vw, 1.25rem); }
+.side-photos.justified li { margin: 0; flex: 0 0 auto; }
+.side-photos.justified img { object-fit: cover; }
+/* The studio's other projects: FOUND's tiles; on phones one row that scrolls sideways to the screen edges. */
+.project-related { margin-top: clamp(4rem, 10vw, 7rem); min-width: 0; } /* a grid item: lets the phone carousel scroll inside instead of widening the page */
+.project-related h2 { font-size: var(--text-xl); margin: 0; }
+.project-related-all { margin: .4rem 0 0; }
+.project-related-all a { display: inline-flex; align-items: center; min-height: 48px; }
+.project-related-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(9rem, 14vw, 12rem)), 1fr)); gap: 1.5rem; margin-top: clamp(1.25rem, 3vw, 2rem); }
+/* Where one tile would stand alone on the last row, fewer in a row, each as wide as in the full row (Project.astro). */
+@media (min-width: 720px) {
+  .project-related-list[data-balanced] { grid-template-columns: repeat(var(--balanced), calc((100% - (var(--columns) - 1) * 1.5rem) / var(--columns))); }
+}
+@media (max-width: 719px) {
+  .project-related-list {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(42%, 12rem); gap: 1rem;
+    position: relative; /* keeps absolutely positioned labels in the tiles inside the scroller */
+    margin-inline: calc(-1 * var(--gutter)); padding: .4rem var(--gutter) .5rem; /* room for the focus ring */ scroll-padding-inline: var(--gutter);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  /* Its tiles are as narrow as a 320px phone's, so a long word in a title hyphenates here too. */
+  .project-related-list .catalogue-title { hyphens: auto; overflow-wrap: break-word; }
+  .project-related-list::-webkit-scrollbar { display: none; }
+  .project-related-list > li { scroll-snap-align: start; }
+}
+@media (min-width: 900px) {
+  .project-row { grid-template-columns: minmax(0, min(40rem, 55%)) minmax(0, 1fr); column-gap: clamp(2rem, 6vw, 7rem); align-items: start; }
+  .project-intro { grid-template-areas: "media main" "media objects"; grid-template-rows: auto 1fr; }
+  .project-intro > .project-main-media { grid-area: media; }
+  .project-intro > .project-main { grid-area: main; margin-top: 0; }
+  .project-intro > .project-objects { grid-area: objects; }
+  .project-intro-no-media { grid-template-areas: "main objects"; grid-template-rows: auto; }
+  .project-intro-no-media > .project-objects { margin-top: 0; }
+  .project-where .place-map-open { min-height: calc(100cqw * var(--map-shortest)); }
+  .project-where-placeholder { min-height: calc(100cqw * .5); }
+}
+
+/* Day / night: the lit lightbox swaps in over the daylight one (no script needed). */
+.daynight { display: grid; gap: .75rem; }
+.daynight-switch { display: flex; gap: .25rem; align-items: center; }
+.daynight-switch > label {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 4.5rem; min-height: 44px; padding: 0 1rem;
+  border: 1.5px solid var(--line); color: var(--muted); font-size: var(--text-sm); cursor: pointer;
+}
+.daynight-switch > label:first-of-type { border-radius: 999px 0 0 999px; }
+.daynight-switch > label:last-of-type { border-left: 0; border-radius: 0 999px 999px 0; }
+.daynight-day:checked + label, .daynight-night:checked + label { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.daynight-day:focus-visible + label, .daynight-night:focus-visible + label { outline: 3px solid var(--lichen); outline-offset: 2px; }
+.daynight-frames { display: grid; }
+.daynight-frame { grid-area: 1 / 1; display: block; cursor: zoom-in; }
+/* The night photo stays out of the layout, so it does not compete with the page's first photos, until the page has
+   loaded (the script in Project.astro starts it then) or the visitor reaches for the switch. With scripts, night shows
+   only once the script has it decoded (data-night="ready"): chosen earlier, the day photo stays, so the frame never
+   goes blank. Without scripts night shows when chosen. Both photos have the same size. */
+.daynight-frames > .daynight-frame-night { display: none; }
+.daynight:is([data-night], :has(.daynight-switch:hover, .daynight-switch:focus-within, .daynight-night:checked)) .daynight-frame-night { display: block; visibility: hidden; }
+html:not(.js) .daynight:has(.daynight-night:checked) .daynight-frame-night,
+.daynight[data-night="ready"]:has(.daynight-night:checked) .daynight-frame-night { visibility: visible; }
+html:not(.js) .daynight:has(.daynight-night:checked) .daynight-frame-day,
+.daynight[data-night="ready"]:has(.daynight-night:checked) .daynight-frame-day { visibility: hidden; }
+
+/* Full-screen photo */
+.lightbox { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--veil); cursor: zoom-out; }
+.lightbox[open] { display: grid; place-items: center; }
+/* While a photo is open, a swipe doesn't scroll the page behind it. */
+html:has(dialog.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.lightbox::backdrop { background: var(--veil-backdrop); }
+.lightbox-image { max-width: 96vw; max-height: 92dvh; object-fit: contain; }
+.lightbox-close {
+  position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  min-width: 48px; min-height: 48px; padding: 0 1rem; border: 0; border-radius: 999px;
+  background: var(--veil-button); color: var(--photo-ink); font: inherit; font-weight: var(--weight-strong); cursor: pointer;
+}
+/* Stepping through the page's photos (Alex, 2026-12-09): a round button at each side, the place in the set below.
+   A sideways swipe is the viewer's, not the browser's. */
+.lightbox[open] { touch-action: pan-y pinch-zoom; }
+.lightbox-step {
+  position: fixed; top: 50%; translate: 0 -50%;
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0 0 .15em; border: 0; border-radius: 50%;
+  background: var(--veil-button); color: var(--photo-ink); font: inherit; font-size: var(--text-xl); line-height: var(--leading-none); cursor: pointer;
+}
+.lightbox-prev { left: max(12px, env(safe-area-inset-left)); }
+.lightbox-next { right: max(12px, env(safe-area-inset-right)); }
+.lightbox-step[hidden], .lightbox-count[hidden] { display: none; }
+/* The count stands on a pill of the buttons' paper, so it reads over a light photo as over the veil. */
+.lightbox-count {
+  position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; margin: 0;
+  padding: .15rem .7rem; border-radius: 999px; background: var(--veil-button);
+  color: var(--photo-ink); font-size: var(--text-sm); font-variant-numeric: tabular-nums;
+}
+
+/* Only a link (a long address) may break inside a word. Running text never does: beside a photo, a word that has
+   no room goes to the next line instead of splitting where a few pixels are left between two photos. */
+.prose a { overflow-wrap: anywhere; }
+.prose p, .prose ul, .prose ol { margin: 0 0 1rem; }
+.prose > :last-child { margin-bottom: 0; }
+

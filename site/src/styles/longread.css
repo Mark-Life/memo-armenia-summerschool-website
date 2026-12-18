@@ -1,0 +1,365 @@
+/* Media */
+.media-figure { margin: 0; }
+.media-figure > a.zoomable { display: block; cursor: zoom-in; }
+.media-figure img { display: block; width: 100%; height: auto; border-radius: .4rem; filter: var(--dim-photos); }
+/* The team's ink drawings (Figure with illustration): black ink on transparency, so no frame and no dimming; at
+   night the ink turns light, close to the text's ink, so it reads on the dark paper. A drawing is as wide as its
+   place and at most 20rem tall; --ratio is its width to its height (Figure.astro), so its box is known before
+   the file arrives. */
+.media-figure[data-illustration] img { width: min(100%, 20rem * var(--ratio, 1)); margin-inline: auto; border-radius: 0; filter: none; }
+@media (prefers-color-scheme: dark) { .media-figure[data-illustration] img { filter: invert(.9) sepia(.15); } }
+/* Where a picture stands between the paragraphs (below 1180px), a drawing stays small and centred instead of
+   spanning the column like a photo: up to 240px on a phone, and from tablet width the 300px it has in the margin
+   of a wider screen. */
+@media (max-width: 1179px) { .longread .longread-body .media-figure[data-illustration] { width: min(240px, 70%); margin-inline: auto; } }
+@media (min-width: 720px) and (max-width: 1179px) { .longread .longread-body .media-figure[data-illustration] { width: 300px; } }
+.media-figure figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .6rem; color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-caption); }
+.video-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .4rem; background: var(--photo-ink); }
+.video-frame iframe, .video-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-facade { display: block; }
+/* The poster is never dimmed: a filtered image would paint over the facade's focus ring, which lies inside its edge. */
+.video-facade img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; filter: none; }
+.video-play {
+  position: absolute; left: 50%; top: 50%;
+  width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem;
+  border-radius: 50%; background: var(--photo-clay);
+  transition: transform 190ms ease, background 190ms ease;
+}
+.video-play::after {
+  content: ""; position: absolute; left: 38%; top: 30%;
+  border-style: solid; border-width: .85rem 0 .85rem 1.4rem;
+  border-color: transparent transparent transparent var(--photo-paper);
+}
+.video-facade:hover .video-play, .video-facade:focus-visible .video-play { transform: scale(1.08); background: var(--photo-ink); }
+.video-facade:focus-visible { outline-offset: -6px; outline-color: var(--photo-paper); }
+
+/* Longread */
+/* The text column sits in the middle of the page (Alex, 2026-12-08). The contents and the share row after the text
+   take their width from .longread-col, and the text from .longread-layout around it, so they share both edges; what
+   stands in them sets its own type size. The width is counted at the reading size on all of them. */
+.longread-col { max-width: var(--measure); margin-inline: auto; font-size: var(--text-read); }
+/* The text starts as far below the header as FOUND's filters and a project's back link do: the page's own top
+   padding, nothing more (Alex, 2026-12-09). A description line above it keeps a section's gap. */
+.longread-layout { position: relative; max-width: var(--measure); margin: 0 auto; font-size: var(--text-read); }
+.page-head:has(.page-sub) + .longread-layout { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
+/* The page measures the margins beside the text column against its own width (100cqw). */
+.longread { container-type: inline-size; }
+/* The essay is set in the reading serif. What names or labels inside it (headings, a voice's speaker, captions,
+   the projects of a story, a photo's slot) sets the sans again in its own rule. */
+.longread-body { font-family: var(--font-read); line-height: var(--leading-read); }
+.longread-body > :first-child { margin-top: 0; }
+/* A heading and the mark that links to it (SectionHeading.astro) share a line; the wrapper carries the id, the
+   spacing and the type, and stops a little below the top of the screen when a link leads to it. */
+.section-head { scroll-margin-top: 1.5rem; font-family: var(--font-sans); font-weight: var(--weight-strong); line-height: var(--leading-tight); letter-spacing: var(--tracking-heading); }
+.section-head-2 { margin: 2.5rem 0 1rem; font-size: var(--text-xl); }
+.section-head-3 { margin: 2rem 0 .75rem; font-size: var(--text-lg); line-height: var(--leading-snug); }
+.section-head :is(h2, h3) { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
+/* A heading that names a studio links to its projects on FOUND (LongreadLink.astro). */
+.section-head :is(h2, h3) a { color: inherit; text-decoration-thickness: .06em; text-underline-offset: .15em; }
+.section-head :is(h2, h3) a:hover { text-decoration-color: var(--clay); }
+/* Voices: what the people of the place say (voices.ts turns every quotation of the text into this block, with the
+   speaker's line above it as its caption). A voice is a sheet of lighter paper as wide as the text column, with one
+   quotation mark of its own, the speaker's name, and the words set upright and a size larger than the essay around
+   them. The sheet is always a whole rectangle: no picture cuts into it or narrows it (Alex, 2026-12-15). */
+.voice {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1rem;
+  margin: 2.25rem 0; padding: 1.5rem 1.9rem 1.6rem 1.4rem; border-radius: .4rem; background: var(--paper-light);
+}
+/* Two voices in a row stand closer than a voice and the essay. */
+.voice + .voice { margin-top: -1.25rem; }
+/* The mark is the language's own: «ёлочки» in Russian and Armenian, “ in English. Its box is as tall as its line,
+   and the glyph, which sits low in a line, is lifted to the middle of it, level with the first line beside it.
+   Outside the type scale on purpose: the mark is drawn, a sans glyph sized and cropped to the sheet, not text. */
+.voice::before {
+  content: "\AB"; grid-area: 1 / 1 / span 2 / 2; height: .6em; transform: translateY(-.12em);
+  color: var(--clay); font-family: var(--font-sans); font-size: 2.4em; font-weight: var(--weight-strong); line-height: .6;
+}
+.voice:lang(en)::before { content: "\201C"; height: .5em; transform: none; font-size: 3.2em; line-height: var(--leading-none); }
+.voice-speaker { grid-column: 2; margin-bottom: .5rem; font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--leading-snug); }
+.voice-about { color: var(--muted); }
+.voice blockquote { grid-column: 2; margin: 0; font-size: var(--text-voice); line-height: var(--leading-body); }
+.voice blockquote p { margin: 0 0 .75em; }
+.voice blockquote > :last-child { margin-bottom: 0; }
+/* On a phone the sheet runs from edge to edge of the screen and its text keeps the essay's left edge; the mark
+   and the name share the first line. */
+@media (max-width: 559px) {
+  .voice { column-gap: .6rem; margin: var(--step-3) calc(-1 * var(--gutter)); padding: var(--step-2) var(--gutter) var(--step-3); border-radius: 0; }
+  .voice + .voice { margin-top: calc(var(--step-1) - var(--step-3)); }
+  .voice::before { grid-area: 1 / 1; }
+  .voice-speaker { grid-area: 1 / 2; margin-bottom: 0; }
+  .voice blockquote { grid-area: 2 / 1 / 3 / -1; margin-top: var(--step-1); }
+}
+/* From 1180px a voice reaches into the right margin as far as a wide photo does: the outer edge of the right-hand
+   photo column from 1400px, the page's edge before that (Alex, 2026-12-09). Its words fill the sheet to its right
+   padding, with no measure of their own (Alex, 2026-12-17). */
+@media (min-width: 1180px) {
+  .longread .longread-body .voice { column-gap: 1.3rem; padding: 2rem 2.5rem 2.1rem 1.6rem; }
+}
+.photo-slot-frame {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .35rem;
+  aspect-ratio: var(--slot-ratio); padding: 1rem; border: 2px dashed var(--line); border-radius: .4rem;
+  background: var(--paper-light); color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-caption); text-align: center;
+}
+/* The hint under the slot's name, what the photo should show, is the team's note: in ink. */
+.photo-slot-hint { color: var(--ink); }
+/* A side slot right above a voice, a heading, a wide photo or a story list has no paragraph of its own to stand
+   beside, so it becomes a wide slot (Alex, 2026-12-09). The selector outranks the rules for side pictures below. */
+.longread .longread-body .photo-slot:not([data-layout="wide"]):has(+ .voice, + .section-head, + .media-figure[data-layout="wide"], + .story-projects) {
+  position: static; float: none; display: flow-root; width: auto; margin: 2.5rem 0;
+}
+.longread-body .photo-slot:not([data-layout="wide"]):has(+ .voice, + .section-head, + .media-figure[data-layout="wide"], + .story-projects) .photo-slot-frame { aspect-ratio: 16 / 9; }
+/* Below 1180px a side slot spans the column, so a lower frame keeps the text in view. */
+@media (max-width: 1179px) { .photo-slot:not([data-layout="wide"]) .photo-slot-frame { aspect-ratio: 3 / 2; } }
+.longread-body .media-figure { margin: 2.5rem 0; }
+/* Side pictures (photos and the team's drawings). Below 1180px they stand between the paragraphs, in the text's
+   flow, on a tablet as on a phone (Alex, 2026-12-15): a photo spans the text column and a drawing stays small and
+   centred. Nothing runs beside a picture there, so a voice is never squeezed to a few words by one.
+   From 1180px a left picture floats inside the text column, its outer edge on the column's edge, so the column
+   keeps one clean outline (Alex, 2026-12-08), and the right margin is a column of the page: a picture on the
+   right leaves the text and stands there, and the text keeps its full measure (Alex, 2026-12-11; from 1400px
+   before). Voices, wide photos and story blocks reach into the same column, from 1400px to its outer edge, so
+   text, photos and margin share two edges (Alex, 2026-12-09).
+   Two rules hold together there (Alex, 2026-12-15). Nothing in the text column starts below a picture: a picture
+   never leaves a gap. And no picture cuts into a voice's sheet, a story block or a wide photo, or narrows it. So
+   a margin picture is taken out of the text's flow and the script places it (MarginColumn.astro): at its
+   paragraph's top, below any picture already there, and higher when it would otherwise run past the next block
+   that reaches into the margin, so that it ends above that block. With too little room even so, the script makes
+   the picture smaller. A picture it marks data-flow has no room at all, in the margin or, for a left one, beside
+   its text: it stands between the paragraphs, as on a tablet. A drawing with no room moves down the margin to
+   the next text with room instead, since it would open a gap in the text; past the end of the text it is left
+   out (data-aside).
+   The margin column is part of the text's box: the box is wider than the text by a picture's width and the 2.5rem
+   between picture and text, and everything in it but a voice, a story block and a picture keeps out of that part.
+   Where the margins go (Alex, 2026-12-17): the text is --lr-text wide, its left edge --lr-offset from the page's
+   and the margin column --lr-right wide, all counted from the page's width (100cqw), so they mean the same length
+   on every element that uses them. Without contents the text stands in the middle and the margin column takes up
+   to 300px and its gap. With contents, on a screen where the text in the middle would leave the contents more than
+   their 15rem, the text moves left until the contents have just that, and the margin column on the right takes
+   what it gains, up to a 400px picture and its gap; on a wider screen contents, text and margin column stand
+   centred together. */
+@media (min-width: 1180px) {
+  .longread {
+    --lr-text: calc(38.896 * var(--text-read)); /* --measure at the reading size */
+    --lr-offset: calc((100cqw - var(--lr-text)) / 2);
+    --lr-right: min(300px + 2.5rem, (100cqw - var(--lr-text)) / 2);
+  }
+  .longread:has(.longread-rail) {
+    --lr-offset: min((100cqw - var(--lr-text)) / 2, max(17.5rem, (100cqw - var(--lr-text) - 17.5rem - 400px - 2.5rem) / 2 + 17.5rem));
+    --lr-right: min(400px + 2.5rem, 100cqw - var(--lr-text) - var(--lr-offset));
+  }
+  .longread-layout:has(.longread-rail), .longread-layout:has(.longread-rail) ~ .longread-end.longread-col { margin-left: var(--lr-offset); margin-right: auto; }
+  .longread .longread-rail { width: min(15rem, var(--lr-offset) - 2.5rem); }
+  .longread .longread-body { position: relative; margin-right: calc(-1 * var(--lr-right)); }
+  .longread .longread-body > * { --margin-col: var(--lr-right); }
+  .longread .longread-body > :not(.voice, .story-projects, .media-figure) { margin-right: var(--margin-col); }
+  .longread-body .media-figure[data-layout="left"] { float: left; clear: both; width: min(300px, .42 * (100% - var(--margin-col))); margin: .4rem 2rem 1.25rem 0; }
+  /* Without the script a right picture floats in the margin column. Its margin box says where it is, so a voice,
+     a wide photo or a story block that starts while it stands keeps to the text column until the picture ends:
+     narrower there, which only the script avoids. */
+  .longread-body .media-figure[data-layout="right"] { float: right; clear: both; width: calc(var(--margin-col) - 2.5rem); margin: .4rem 0 1.25rem 2.5rem; }
+  .longread-body .media-figure[data-layout="wide"] { display: flow-root; }
+  .js .longread-body > .media-figure[data-layout="right"] { position: absolute; right: 0; float: none; margin: 0; }
+  /* Not seen before it has its place, which it gets for good once the text's fonts are in (MarginColumn.astro):
+     nothing in the margin moves while the page loads. */
+  .js .longread-body:not([data-placed]) :is(.media-figure[data-layout="right"], .margin-note) { visibility: hidden; }
+  .longread .longread-body > .media-figure[data-flow] { position: static; float: none; width: auto; margin: 2.5rem var(--margin-col) 2.5rem 0; }
+  .longread .longread-body > .media-figure[data-aside] { display: none; }
+  .longread .longread-body > .media-figure[data-flow][data-illustration] { width: 300px; margin-left: calc((100% - var(--margin-col) - 300px) / 2); }
+}
+/* A margin note (MarginNote.astro): what the curious may want and the text can do without, such as the books the
+   team read. It is set like a caption, small and muted, under the short rule of a footnote, which also keeps it
+   from reading as the caption of a photo above it. It is written at the end of its paragraph, so below 1180px it
+   follows the paragraph as its last lines. */
+.margin-note { display: block; margin-top: .9rem; color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-caption); }
+.margin-note::before { content: ""; display: block; width: 2.5rem; margin-bottom: .6rem; border-top: 1px solid var(--muted); }
+/* An entry of the note, such as a book: lines of its own, apart from the entry above. */
+.margin-note > span { display: block; margin-top: .5rem; }
+/* From 1180px the note leaves the text for the right margin and stands there as a right picture does, placed by
+   the same script and by the same rules: from the line its sentence ends on, its first line on that line's
+   baseline (the rule a line higher), below a picture that stands there, and higher when it would run past the
+   next block that reaches into the margin.
+   Without the script it floats inside its paragraph, whose box ends at the text column, so a negative margin
+   takes it out, and of its margin box that leaves the 1px it keeps inside the column. That 1px is what a float is
+   known by: a wide photo or a story block beside the note keeps to the column instead of lying over it. Inside a
+   paragraph 100% is the text column, so the margin column is counted as on the text's box above; placed by the
+   script, the note stands in that box itself. */
+@media (min-width: 1180px) {
+  .longread .longread-body > p > .margin-note {
+    --margin-col: var(--lr-right);
+    float: right; clear: both; width: calc(var(--margin-col) - 2.5rem);
+    margin: -.35rem calc(-1 * var(--margin-col)) 1.25rem calc(2.5rem + 1px);
+  }
+  .js .longread .longread-body > p > .margin-note { --margin-col: var(--lr-right); position: absolute; right: 0; float: none; margin: 0; }
+  .longread .longread-body > p > .margin-note[data-flow] { position: static; float: none; width: auto; margin: .9rem 0 0; }
+}
+
+/* A found object as a small mark (Cutout.astro): the cut-out placed in a square by the part that is drawn. */
+.cutout { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.cutout img { position: absolute; max-width: none; filter: var(--lift-mark); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
+
+/* The projects that grew out of the story above, between its paragraphs (StoryProjects.astro): a short list of
+   rows, each the project's cover cropped square with its title and team. A project with no picture keeps the same
+   pale square, holding its found object or its circle. The selectors name the block first, so the text's own
+   paragraph and list margins (.prose) don't reach in.
+   The block counts its columns from its own width: one on a phone, three across the text column (tablet width
+   and up), four where it reaches to the outer edge of the right margin (from 1400px). It is a box of its own:
+   without the script that places the margin's pictures it stands beside a picture, narrower, instead of below. */
+.story-projects { display: flow-root; container: story-projects / inline-size; margin: 2.25rem 0; padding: .9rem 0 .5rem; border-block: 1px solid var(--line); font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--leading-snug); }
+.story-projects .story-projects-label { margin: 0 0 .25rem; color: var(--muted); font-size: var(--text-sm); }
+.story-projects .story-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+/* No project stands alone on the last row (Alex, 2026-12-09): in three columns four go two by two, and in four
+   columns five go three and two. */
+@container story-projects (min-width: 40rem) {
+  .story-projects .story-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.25rem; }
+  .story-projects .story-list:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container story-projects (min-width: 60rem) {
+  .story-projects .story-list, .story-projects .story-list:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .story-projects .story-list:has(> :nth-child(5):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.story-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .8rem; align-items: center; padding: .4rem 0; text-decoration: none; }
+/* The square clips the cover's slight zoom on hover, as a FOUND tile does. */
+.story-thumb { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 4.5rem; aspect-ratio: 1; overflow: hidden; border-radius: .6rem; background: var(--paper-light); }
+.story-thumb .story-photo { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--dim-photos); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
+.story-thumb .cutout { width: 78%; }
+.story-thumb .project-circle { width: 50%; box-shadow: none; }
+.story-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; overflow-wrap: break-word; }
+/* In a narrow column a long word in a title hyphenates (words of ten letters and more) instead of breaking anywhere. */
+.story-title { font-weight: var(--weight-strong); hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; }
+.story-team { color: var(--muted); font-size: var(--text-sm); }
+.story-row:is(:hover, :focus-visible) .story-title { text-decoration: underline; }
+.story-row:is(:hover, :focus-visible) .story-photo { transform: scale(1.04); }
+.story-row:is(:hover, :focus-visible) .cutout img { transform: rotate(-3deg) scale(1.05); }
+/* The disclosure mark of «Содержание»'s summary. */
+.longread-toc summary::-webkit-details-marker { display: none; }
+.longread-toc summary::after {
+  content: ""; flex: none; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+.longread-toc details[open] summary::after { transform: translateY(25%) rotate(-135deg); }
+
+/* «Содержание» (LongreadContents.astro): a closed list at the top of the text. */
+.longread-toc { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+.longread-toc details { border-block: 1px solid var(--line); font-size: var(--text-base); line-height: var(--leading-snug); }
+.longread-toc summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding-right: .3rem; font-weight: var(--weight-strong); cursor: pointer; list-style: none; }
+.longread-toc details[open] { padding-bottom: .5rem; }
+.toc-list, .toc-list ol { margin: 0; padding: 0; list-style: none; }
+.toc-list a { display: flex; align-items: center; min-height: 48px; padding: .3rem 0; text-decoration: none; }
+.toc-list a:hover { text-decoration: underline; }
+.toc-list > li > a { font-weight: var(--weight-strong); }
+.toc-list ol a { padding-left: 1.1rem; }
+/* From 960px (an iPad mini on its side, its tab sidebar open) the same list stands in the left margin and stays on
+   screen beside the text, the section being read marked on its line; the share links hold the bottom. It stands
+   2.5rem from the text and takes up to 15rem of the margin; wide photos keep to the column. Below 1180px the text
+   moves right to make that room: contents and text stand centred together. Narrower screens, and a laptop zoomed
+   in, keep the closed list above. */
+.longread-rail { display: none; }
+@media (min-width: 960px) and (max-width: 1179px) {
+  .longread-layout:has(.longread-rail), .longread-layout:has(.longread-rail) ~ .longread-end.longread-col { margin-left: max(14.5rem, (100% - var(--measure) + 14.5rem) / 2); margin-right: auto; }
+  /* The contents take the whole margin, from the page's edge to 2.5rem before the text (Alex, 2026-12-08). The
+     layout's left margin is (container - text + 14.5rem) / 2, and the rail's 100% is the text's width. */
+  .longread .longread-rail { width: clamp(12rem, (100cqw - 100% + 9.5rem) / 2, 20rem); }
+}
+@media (min-width: 960px) {
+  .longread-toc { display: none; }
+  .longread-rail {
+    --side: calc((100cqw - 100%) / 2);
+    display: block; position: absolute; top: 0; bottom: 0; right: calc(100% + 2.5rem); width: min(15rem, var(--side) - 2.5rem);
+    font-size: var(--text-sm); line-height: var(--leading-snug);
+  }
+  /* The contents stand right beside the text, so a wide photo keeps to the column on the left. */
+  .longread-body .media-figure[data-layout="wide"] { width: auto; margin-inline: 0; }
+  /* One screen tall while the text scrolls: the contents hold the top, the share links the bottom (Alex, 2026-12-08).
+     A list taller than the screen scrolls on its own; the share links stay in view. */
+  .longread-rail-inner { position: sticky; top: 1rem; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 1.25rem; height: calc(100vh - 2rem); height: calc(100dvh - 2rem); padding: 4px; }
+  /* The list scrolls inside its own box; 6px of padding inside it keeps the links' focus rings whole. */
+  .longread-rail-inner > nav { min-height: 0; overflow-y: auto; scrollbar-width: thin; margin: -6px; padding: 6px; position: relative; }
+  /* A word longer than the rail is wide breaks rather than run past its edge: the link is a flex box, so only
+     `anywhere` lets its text be narrower than its longest word. */
+  .longread-rail .toc-list a { min-height: 48px; padding: .55rem 0 .55rem .8rem; border-left: 2px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
+  .longread-rail .toc-list > li > a { color: var(--ink); }
+  .longread-rail .toc-list ol a { padding-left: 1.5rem; font-weight: var(--weight-regular); }
+  /* From 1180px to about 1260px the rail is under 13rem wide. There it stands 2rem from the text instead of 2.5rem
+     and a section's line steps in 1rem, so the longest words, such as «փախստականություն» (154px), still fit whole. */
+  @media (min-width: 1180px) and (max-width: 1259px) {
+    .longread .longread-rail { right: calc(100% + 2rem); width: min(15rem, var(--lr-offset) - 2rem); }
+    .longread-rail .toc-list ol a { padding-left: 1rem; }
+  }
+  .longread-rail .toc-list a:hover { color: var(--ink); }
+  .longread-rail .toc-list a[aria-current] { color: var(--ink); }
+  /* The mark of the section being read: one clay piece of the list's line, 1px tall and stretched by the script
+     to the height of the current link, which glides from link to link. It lies in the list's scrolling box, over
+     the links' own line. Shown only once the script has placed it; `data-still` puts it in place at once. */
+  .rail-marker { position: absolute; top: 0; left: 0; width: 2px; height: 1px; background: var(--clay); opacity: 0; transform-origin: 0 0; pointer-events: none; transition: transform .34s cubic-bezier(.3, 0, .15, 1), opacity .2s ease; }
+  .rail-marker[data-on] { opacity: 1; }
+  /* The share links dissolve once the end of the text pushes the column up (the script sets data-ending). */
+  .longread-rail-inner > .share-row { transition: opacity .3s ease, filter .3s ease, visibility 0s; }
+  .longread-rail-inner[data-ending] > .share-row { opacity: 0; filter: blur(6px); visibility: hidden; transition: opacity .3s ease, filter .3s ease, visibility 0s .3s; }
+  .rail-marker[data-still] { transition: none; }
+}
+
+/* After the text (LongreadEnd.astro): the share row in the text's column, then two ways on across the page's width,
+   as the map below them is (Alex, 2026-12-10), as rows on a phone and columns from tablet width, each under its own
+   line. Each is its name over a row of pictures: the objects' cut-outs and the projects' covers cropped square, as
+   many as fit on one line, five at least. */
+.longread-end { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(2.5rem, 6vw, 4rem); }
+.ways-on { margin-top: clamp(1.75rem, 4vw, 2.5rem); }
+.doors { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; font-size: var(--text-base); line-height: var(--leading-snug); }
+.door { border-top: 1px solid var(--line); }
+.door-link { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; min-height: 48px; padding: .9rem 0 .8rem; text-decoration: none; }
+.door-label { font-weight: var(--weight-strong); }
+.door-link:is(:hover, :focus-visible) .door-label { text-decoration: underline; }
+.door-pictures { display: flex; gap: .4rem; margin-top: .7rem; container-type: inline-size; }
+/* A picture takes 3.5rem and a gap .4rem: a row hides the ones that would not fit whole. */
+@container (width < 23rem) { .door-pictures > :nth-child(n+6) { display: none; } }
+@container (width < 26.9rem) { .door-pictures > :nth-child(n+7) { display: none; } }
+@container (width < 30.8rem) { .door-pictures > :nth-child(n+8) { display: none; } }
+@container (width < 34.7rem) { .door-pictures > :nth-child(n+9) { display: none; } }
+@container (width < 38.6rem) { .door-pictures > :nth-child(n+10) { display: none; } }
+@container (width < 42.5rem) { .door-pictures > :nth-child(n+11) { display: none; } }
+@container (width < 46.4rem) { .door-pictures > :nth-child(n+12) { display: none; } }
+.door-cutouts { margin-left: -.3rem; }
+.door-cutouts .cutout { flex: 0 1 3.5rem; }
+.door-link:is(:hover, :focus-visible) .cutout:nth-child(odd) img { transform: rotate(-4deg); }
+.door-link:is(:hover, :focus-visible) .cutout:nth-child(even) img { transform: rotate(3deg); }
+.door-cover { flex: 0 1 3.5rem; aspect-ratio: 1; overflow: hidden; border-radius: .45rem; background: var(--paper-light); }
+.door-cover img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--dim-photos); transform: scale(1.11); transition: transform 190ms cubic-bezier(.2,.78,.2,1); }
+.door-link:is(:hover, :focus-visible) .door-cover img { transform: scale(1.18); }
+@media (min-width: 720px) {
+  .doors { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
+}
+
+/* «Поделиться» (ShareRow.astro): the networks as round buttons with their marks in the page's ink, and text
+   buttons for the share menu and for copying the link. */
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: var(--text-base); line-height: var(--leading-snug); }
+.share-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.share-networks { display: flex; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.share-network, .share-pill {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  border: 1.5px solid var(--line); background: var(--paper-light); color: var(--ink);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.share-network { width: 48px; border-radius: 50%; }
+.share-pill { padding: 0 1.05rem; border-radius: 999px; font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.share-pill[hidden] { display: none; }
+.share-network:hover, .share-pill:hover { border-color: var(--ink); }
+.share-network:focus-visible, .share-pill:focus-visible { outline: 3px solid var(--lichen); outline-offset: 2px; }
+.share-pill-primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.share-icon { display: block; }
+.share-status { flex-basis: 100%; min-height: 1.3em; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.share-fallback { flex-basis: 100%; min-width: 0; min-height: 48px; padding: 0 .8rem; border: 1.5px solid var(--line); border-radius: .5rem; background: var(--paper-light); color: var(--ink); font: inherit; font-size: var(--text-sm); }
+/* Under the contents in the margin: the same controls in less room, without their frames. Each is a 48px target:
+   «Скопировать ссылку» reaches 4px up into the room above it, and the marks stand 48px apart, the first one's glyph on
+   the contents' edge and the last one reaching into the room before the text. A margin too narrow for five in a row
+   (under 203px) sets them three and two. */
+.share-row-compact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: .9rem; font-size: inherit; container-type: inline-size; }
+.share-row-compact .share-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.share-row-compact .share-pill { position: relative; justify-self: start; min-height: 44px; padding: 0; border: 0; border-radius: .3rem; background: none; font-size: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.share-row-compact .share-pill::after { content: ""; position: absolute; inset: -4px 0 0; }
+.share-row-compact .share-networks { flex-wrap: wrap; gap: 0; margin: 0 -1.5rem 0 -13px; }
+.share-row-compact .share-networks li { flex: 0 0 48px; }
+@container (max-width: 202.98px) { .share-row-compact .share-networks { max-width: calc(3 * 48px); } }
+.share-row-compact .share-network { width: 100%; min-height: 48px; border: 0; border-radius: .5rem; background: none; color: var(--muted); }
+.share-row-compact .share-network:hover { color: var(--ink); }
+.share-row-compact .share-status:empty { min-height: 0; }
+
